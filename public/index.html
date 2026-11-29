@@ -196,6 +196,16 @@ body.present .cracked-hint{display:none}
 @keyframes simpress{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px var(--live),0 0 24px var(--live);transform:scale(.94)}}
 #toast:not(.on){visibility:hidden;transition:transform .4s,visibility 0s .4s}
 #shopStatus[hidden],#chatBtn[hidden]{display:none}
+/* Melding als stickers niet geprint konden worden */
+#labelWarn{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:14px;background:#3a1410;border:2px solid #ff6b4a;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 24px rgba(255,107,74,.45);max-width:min(900px,92vw)}
+#labelWarn[hidden]{display:none}
+#labelWarn.ok{background:#0f2a24;border-color:#46d6c8;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 24px rgba(70,214,200,.4)}
+#labelWarn b{font-size:1.05rem}
+#labelWarn small{display:block;color:#ffd3c8;font-size:.82rem;margin-top:2px}
+#labelWarn.ok small{display:none}
+#labelWarn .btn{padding:.45rem .8rem;font-size:.85rem}
+#labelWarn.ok .lw-btns{display:none}
+.lw-btns{display:flex;gap:8px;flex:none}
 /* Waarde van de kluis onderin de wachtrij */
 section[aria-labelledby="queueTitle"]{display:flex;flex-direction:column}
 /* God Pack-blok en kluiswaarde altijd helemaal onderin beeld */
@@ -498,6 +508,7 @@ body.present .list{max-height:none}
     </div>
   </div>
 </div>
+<div id="labelWarn" role="alert" hidden><span style="font-size:1.6rem">🏷️</span><div><b id="labelWarnText"></b><small id="labelWarnErr"></small></div><div class="lw-btns"><button class="btn" id="labelRetry">Opnieuw proberen</button><button class="btn ghost" id="labelClear">Wissen</button></div></div>
 <div id="settings" role="dialog" aria-label="Instellingen" hidden>
   <div class="set-head"><strong>Instellingen</strong><button class="icon-btn" id="settingsClose" aria-label="Sluiten">✕</button></div>
   <div id="updSection" hidden>
@@ -734,8 +745,31 @@ body.present .list{max-height:none}
   function sendLabel(c, no){
     if (!LOCAL) return printViaBrowser(c, no);
     fetch("/api/print", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({name:c.name, product:c.product||"", no:no, shop:state.name})})
-      .then(r => r.json()).then(j => { if (!j.ok){ console.warn("Dymo:", j.error); printViaBrowser(c, no); } })
+      .then(r => r.json()).then(j => {
+        if (j.ok) return;
+        // Het programma bewaart de sticker en print hem vanzelf zodra de printer weer reageert
+        if (j.queued){ showLabelWarn(j); return; }
+        console.warn("Dymo:", j.error); printViaBrowser(c, no);
+      })
       .catch(() => printViaBrowser(c, no));
+  }
+  // ===== Melding: stickers die nog op de printer wachten =====
+  let lastPending = 0;
+  if ($("labelRetry")) $("labelRetry").onclick = () => { $("labelWarnErr").textContent = "Bezig met opnieuw proberen\u2026"; fetch("/api/labels", {method:"POST", headers:{"content-type":"application/json"}, body:"{}"}).then(r => r.json()).then(showLabelWarn).catch(()=>{}); };
+  if ($("labelClear")) $("labelClear").onclick = () => { if (confirm("Wachtende stickers wissen? Ze worden dan niet meer geprint.")) fetch("/api/labels", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({clear:true})}).then(r => r.json()).then(j => { lastPending = 0; showLabelWarn(j); }).catch(()=>{}); };
+  function showLabelWarn(st){
+    const el = $("labelWarn"); if (!el) return;
+    const n = st.pending || 0;
+    if (n > 0){
+      el.hidden = false;
+      $("labelWarnText").textContent = (n === 1 ? "1 sticker wacht" : n + " stickers wachten") + " op de printer";
+      $("labelWarnErr").textContent = st.error ? String(st.error).slice(0, 120) : "Het programma probeert het elke 15 seconden opnieuw.";
+    } else {
+      if (lastPending > 0){ el.hidden = false; $("labelWarnText").textContent = "\u2713 Alle stickers zijn alsnog geprint"; $("labelWarnErr").textContent = ""; el.classList.add("ok"); setTimeout(() => { el.hidden = true; el.classList.remove("ok"); }, 5000); }
+      else el.hidden = true;
+    }
+    if (n > 0) el.classList.remove("ok");
+    lastPending = n;
   }
   function printLabel(c, isTest){
     if (!c) return;
@@ -1322,6 +1356,7 @@ body.present .list{max-height:none}
       try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(err){}
       render();
     });
+    es.addEventListener("labels", e => { try { showLabelWarn(JSON.parse(e.data)); } catch(err){} });
     es.addEventListener("status", e => {
       const st = JSON.parse(e.data);
       pill.textContent = st.text;

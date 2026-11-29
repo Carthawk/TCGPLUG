@@ -56,7 +56,7 @@ Bij het afronden van een klant (*Volgende klant* of *Klant klaar*) print het pro
 
 Alle bestellingen komen uit Shopify, ook die van TikTok. In de wachtrij staat per bestelling:
 
-- **Voornaam en bestelnummer**, bijvoorbeeld *Sanne · #1042*. Geeft Shopify geen voornaam mee, dan staat er *Bestelling #1042*.
+- **Voornaam, eerste letter van de achternaam en bestelnummer**, bijvoorbeeld *Tim V. · #1042*. Zo zijn twee klanten met dezelfde voornaam uit elkaar te houden. (Tussenvoegsels worden kleine letters: "van der Berg" wordt "vdB.", "de Vries" wordt "dV.") Liever alleen de voornaam? Kies op de instellingenpagina bij *Naam in de wachtrij* voor *Alleen voornaam*. Geeft Shopify geen voornaam mee, dan staat er *Bestelling #1042*.
 - **Wat er besteld is**, eronder.
 - Een icoontje voor waar de bestelling vandaan komt: 🛒 = via TikTok, 🛍️ = via de webshop.
 
@@ -85,6 +85,16 @@ Klik op **⚙︎ Instellingen** en kies bij **Kluis-thema** het thema. Het progr
 - **Annuleren**: alleen het uiterlijk wisselt, de huidige stand blijft staan.
 
 Bij **Aantal packs** en **Waarde per pack** kun je de stand daarna altijd nog precies goed zetten. Titel, kaarten onderaan, de kraak-melding (GOD PACK!) en de story gaan automatisch mee.
+
+## Als een sticker niet print
+
+Reageert de printer even niet (bijvoorbeeld omdat de printservice van DYMO Connect vastloopt), dan raakt er geen sticker kwijt:
+- Onderin het dashboard verschijnt een rode melding, bijv. **"2 stickers wachten op de printer"**.
+- Het programma probeert het **elke 15 seconden vanzelf opnieuw** en print de gemiste stickers alsnog, in de goede volgorde. Daarna verschijnt **"✓ Alle stickers zijn alsnog geprint"**.
+- Gaat het niet vanzelf goed? Open DYMO Connect één keer en sluit het weer (of herstart de pc) en klik op **Opnieuw proberen**.
+- Met **Wissen** gooi je de wachtende stickers weg (bijv. als je ze al met de hand hebt geschreven).
+
+Stickers gaan bovendien altijd één voor één naar de printer, ook als je snel achter elkaar op Volgende klant drukt. Dat voorkomt dat de printservice vastloopt.
 
 ## OBS-strook
 

@@ -162,7 +162,7 @@ const ORDERS_Q = `query($q:String!){ orders(first:50, sortKey:CREATED_AT, revers
   channelInformation{ channelDefinition{ channelName handle } }
   customAttributes{ key value }
   customer{ firstName lastName displayName }
-  billingAddress{ firstName } shippingAddress{ firstName }
+  billingAddress{ firstName lastName } shippingAddress{ firstName lastName }
   lineItems(first:30){ nodes{ title variantTitle quantity customAttributes{ key value } } }
 } } }`;
 // Voor welke stream is deze bestelling? Kijkt naar het verkoopkanaal (TikTok Shop) en naar de keuze
@@ -208,7 +208,13 @@ async function pollShopify() {
       }
       // Voornaam (als Shopify die meegeeft) + bestelnummer, voor TikTok- en webshop-bestellingen
       const first = String(o.customer?.firstName || o.shippingAddress?.firstName || o.billingAddress?.firstName || "").trim();
-      const name = first ? `${first} \u00b7 ${o.name}` : `Bestelling ${o.name}`;
+      // Voorletter van de achternaam erbij, zodat twee keer "Tim" uit elkaar te houden is ("Tim V.")
+            const last = String(o.customer?.lastName || o.shippingAddress?.lastName || o.billingAddress?.lastName || "").trim();
+      // Tussenvoegsels als kleine letters ervoor: "van der Berg" wordt "vdB.", "de Vries" wordt "dV."
+      const parts = last.split(/\s+/).map(w => (w.match(/\p{L}/u) || [""])[0]).filter(Boolean);
+      const initial = parts.length ? parts.slice(0, -1).map(c => c.toLocaleLowerCase("nl-NL")).join("") + parts[parts.length - 1].toLocaleUpperCase("nl-NL") + "." : "";
+      const shown = first && initial && (config.nameStyle || "letter") === "letter" ? `${first} ${initial}` : first;
+      const name = shown ? `${shown} \u00b7 ${o.name}` : `Bestelling ${o.name}`;
       pushOrder({ id: o.id, name, product: shopifyProducts(o), src: tt ? "tiktok" : "shopify" });
     }
     writeJSON("seen.json", [...seen].slice(-3000));
@@ -391,6 +397,37 @@ async function printLabel({ name, product, no, shop }) {
   return pick.name;
 }
 
+// ---------- Printwachtrij: stickers gaan altijd één voor één, en gemiste stickers worden later alsnog geprint ----------
+let labelQueue = readJSON("label-wachtrij.json", []);
+let labelError = labelQueue.length ? "Printer reageerde eerder niet" : "";
+let printChain = Promise.resolve();
+const labelStatus = () => ({ pending: labelQueue.length, error: labelError, next: labelQueue[0] ? labelQueue[0].b.name : "" });
+function saveLabelQueue(){ writeJSON("label-wachtrij.json", labelQueue); broadcast("labels", labelStatus()); }
+// Alle printopdrachten achter elkaar: twee tegelijk naar DYMO Connect laat de printservice soms vastlopen
+function printSerial(b){ const run = printChain.then(() => printLabel(b)); printChain = run.catch(() => {}); return run; }
+let retrying = false;
+async function retryLabels(){
+  if (retrying || !labelQueue.length) return;
+  retrying = true;
+  try {
+    while (labelQueue.length){
+      const item = labelQueue[0];
+      try {
+        await printSerial(item.b);
+        labelQueue.shift(); labelError = "";
+        log(`\u2705 Sticker alsnog geprint: ${item.b.name}`);
+        saveLabelQueue();
+        await new Promise(r => setTimeout(r, 1200));
+      } catch (e) {
+        item.tries = (item.tries || 0) + 1; labelError = e.message; saveLabelQueue();
+        if (item.tries === 1 || item.tries % 10 === 0) log(`\u26a0\ufe0f ${labelQueue.length} sticker(s) wachten op de printer: ${e.message}`);
+        break;
+      }
+    }
+  } finally { retrying = false; }
+}
+setInterval(retryLabels, 15000);
+
 // ---------- Updates ----------
 // Het update-adres wijst naar een map online (bijv. GitHub) met daarin version.json en de programmabestanden.
 // version.json: { "version": "1.0.1", "notes": "...", "files": { "server.js": "<sha256>", "public/index.html": "<sha256>", ... } }
@@ -467,7 +504,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" });
       const kijker = url.searchParams.has("kijk");
       clients.add(res); if (kijker) kijkers.add(res); send(res, "status", status); send(res, "versie", { v: VERSION });
-      if (!kijker){ send(res, "chatstatus", chatState); send(res, "chatlog", chatLog); while (pending.length) send(res, "order", pending.shift()); }
+      if (!kijker){ send(res, "chatstatus", chatState); send(res, "chatlog", chatLog); send(res, "labels", labelStatus()); while (pending.length) send(res, "order", pending.shift()); }
       const ping = setInterval(() => res.write(": ping\n\n"), 25000);
       req.on("close", () => { clearInterval(ping); clients.delete(res); kijkers.delete(res); });
       return;
@@ -509,8 +546,27 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === "/api/print" && req.method === "POST") {
       const b = await readBody(req);
-      try { const printer = await printLabel(b); return json(res, { ok: true, printer }); }
-      catch (e) { log("⚠️ Label printen mislukt:", e.message); return json(res, { ok: false, error: e.message }); }
+      // Staan er al gemiste stickers klaar, dan komt deze erachter (volgorde blijft goed)
+      if (labelQueue.length && b.no !== "test"){
+        labelQueue.push({ b, at: Date.now(), tries: 0 }); saveLabelQueue(); retryLabels();
+        return json(res, { ok: false, queued: true, ...labelStatus() });
+      }
+      try { const printer = await printSerial(b); return json(res, { ok: true, printer }); }
+      catch (e) {
+        log("\u26a0\ufe0f Label printen mislukt:", e.message);
+        if (b.no === "test") return json(res, { ok: false, error: e.message });
+        labelQueue.push({ b, at: Date.now(), tries: 1 }); labelError = e.message; saveLabelQueue();
+        log("   De sticker wordt automatisch alsnog geprint zodra de printer weer reageert.");
+        return json(res, { ok: false, queued: true, error: e.message, ...labelStatus() });
+      }
+    }
+    if (url.pathname === "/api/labels"){
+      if (req.method === "POST"){
+        const b = await readBody(req);
+        if (b && b.clear){ const n = labelQueue.length; labelQueue = []; labelError = ""; saveLabelQueue(); log(`${n} wachtende sticker(s) gewist`); }
+        else retryLabels();
+      }
+      return json(res, labelStatus());
     }
     if (url.pathname === "/api/printers") {
       try { return json(res, { ok: true, printers: await dymoPrinters() }); }
@@ -576,6 +632,11 @@ small{color:#a89b82} code{background:#17140f;padding:.1rem .3rem;border-radius:4
 <small>Heb je nog een oude Shopify-app met een vaste sleutel (begint met <code>shpat_</code>)? Vul die dan hieronder in en laat Client ID en Secret leeg.</small>
 <label>Admin API access token (alleen bij een oude app)</label><input id="shopifyToken" type="password" value="${esc(config.shopifyToken)}">
 
+<label>Naam in de wachtrij</label>
+<select id="nameStyle" style="width:100%;background:#17140f;border:1px solid #3d3322;color:#f4efe4;border-radius:8px;padding:.6rem;font:inherit">
+<option value="letter"${(config.nameStyle || "letter") === "letter" ? " selected" : ""}>Voornaam + letter achternaam (Tim V. · #1041)</option>
+<option value="voornaam"${config.nameStyle === "voornaam" ? " selected" : ""}>Alleen voornaam (Tim · #1041)</option>
+</select>
 <label>Welke bestellingen in de wachtrij?</label>
 <select id="orderFilter" style="width:100%;background:#17140f;border:1px solid #3d3322;color:#f4efe4;border-radius:8px;padding:.6rem;font:inherit">
 <option value="tiktok"${(config.orderFilter || "tiktok") === "tiktok" ? " selected" : ""}>Alleen TikTok-bestellingen (Whatnot niet tonen)</option>
@@ -626,7 +687,7 @@ const post = (u,b) => fetch(u,{method:'POST',headers:{'content-type':'applicatio
 function saveCfg(){
   const productAliases = {};
   document.getElementById('aliases').value.split('\\n').forEach(l=>{ const i=l.indexOf('='); if(i>0) productAliases[l.slice(0,i).trim()] = l.slice(i+1).trim(); });
-  post('/api/config',{orderFilter:orderFilter.value,shopifyShop:shopifyShop.value.trim(),shopifyClientId:shopifyClientId.value.trim(),shopifyClientSecret:shopifyClientSecret.value.trim(),shopifyToken:shopifyToken.value.trim(),tiktokUsername:tiktokUsername.value.trim(),productAliases}).then(()=>{ msg('Opgeslagen \u2013 verbinden\u2026'); setTimeout(()=>location.reload(), 6000); });
+  post('/api/config',{nameStyle:nameStyle.value,orderFilter:orderFilter.value,shopifyShop:shopifyShop.value.trim(),shopifyClientId:shopifyClientId.value.trim(),shopifyClientSecret:shopifyClientSecret.value.trim(),shopifyToken:shopifyToken.value.trim(),tiktokUsername:tiktokUsername.value.trim(),productAliases}).then(()=>{ msg('Opgeslagen \u2013 verbinden\u2026'); setTimeout(()=>location.reload(), 6000); });
 }
 function sendCode(){ post('/api/code',{code:code.value}).then(r=> r.ok ? location.href='/setup?ok=1' : msg('Koppelen mislukt: '+r.error)); }
 </script></body></html>`;
