@@ -162,7 +162,7 @@ const ORDERS_Q = `query($q:String!){ orders(first:50, sortKey:CREATED_AT, revers
   channelInformation{ channelDefinition{ channelName handle } }
   customAttributes{ key value }
   customer{ firstName lastName displayName }
-  billingAddress{ firstName lastName } shippingAddress{ firstName lastName }
+  billingAddress{ firstName lastName zip } shippingAddress{ firstName lastName zip }
   lineItems(first:30){ nodes{ title variantTitle quantity customAttributes{ key value } } }
 } } }`;
 // Voor welke stream is deze bestelling? Kijkt naar het verkoopkanaal (TikTok Shop) en naar de keuze
@@ -215,7 +215,8 @@ async function pollShopify() {
       const initial = parts.length ? parts.slice(0, -1).map(c => c.toLocaleLowerCase("nl-NL")).join("") + parts[parts.length - 1].toLocaleUpperCase("nl-NL") + "." : "";
       const shown = first && initial && (config.nameStyle || "letter") === "letter" ? `${first} ${initial}` : first;
       const name = shown ? `${shown} \u00b7 ${o.name}` : `Bestelling ${o.name}`;
-      pushOrder({ id: o.id, name, product: shopifyProducts(o), src: tt ? "tiktok" : "shopify" });
+      const postcode = String(o.shippingAddress?.zip || o.billingAddress?.zip || "").trim().toUpperCase().replace(/^(\d{4})\s*([A-Z]{2})$/, "$1 $2");
+      pushOrder({ id: o.id, name, product: shopifyProducts(o), src: tt ? "tiktok" : "shopify", postcode });
     }
     writeJSON("seen.json", [...seen].slice(-3000));
     setStatus(true, "Shopify verbonden");
@@ -371,10 +372,10 @@ function labelXml({ name, product, footer }) {
     `<DrawCommands><RoundRectangle X="0" Y="0" Width="1440" Height="3060" Rx="90" Ry="90" /></DrawCommands>` +
     textObject("NAAM", name, 22, true, 110 + dx, 70 + dy, 2840, 540, "Center") +
     textObject("PRODUCT", product, 12, false, 110 + dx, 610 + dy, 2840, 490, "Center") +
-    textObject("ONDER", footer, 6, false, 110 + dx, 1120 + dy, 2840, 230, "Center") +
+    textObject("ONDER", footer, 7, false, 110 + dx, 1110 + dy, 2840, 250, "Center") +
     `</DieCutLabel>`;
 }
-async function printLabel({ name, product, no, shop }) {
+async function printLabel({ name, product, no, shop, postcode }) {
   const printers = await dymoPrinters();
   // Voorkeur: zelf gekozen printer > verbonden LabelWriter > LabelWriter Wireless via USB (DYMO meldt die soms onterecht als niet verbonden)
   const pick = printers.find(p => config.dymoPrinter && p.name === config.dymoPrinter) ||
@@ -383,7 +384,7 @@ async function printLabel({ name, product, no, shop }) {
     printers.find(p => /LabelWriter/i.test(p.name) && !/ on |Kopie/i.test(p.name));
   if (!pick) throw new Error("Geen Dymo gevonden in DYMO Connect (" + printers.map(p => p.name).join(", ") + ")");
   const date = new Date().toLocaleDateString("nl-NL", { day: "2-digit", month: "2-digit", year: "numeric" });
-  const footer = `${shop || "The TCG Plug"}   ·   ${date}   ·   #${no}`;
+  const footer = (postcode ? `${postcode}   ·   ` : "") + `${shop || "The TCG Plug"}   ·   ${date}   ·   #${no}`;
   const form = { printerName: pick.name, printParamsXml: "", labelXml: labelXml({ name, product, footer }), labelSetXml: "" };
   try { await dymo("/DYMO/DLS/Printing/PrintLabel", "POST", form); }
   catch (e) {
@@ -541,7 +542,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/test" && req.method === "POST") {
       const id = "TEST-" + Date.now();
       const tt = (testCount = (testCount || 0) + 1) % 2 === 1;
-      pushOrder({ id, name: (tt ? "Sanne" : "Jan") + " \u00b7 #10" + id.slice(-2), product: tt ? "Ascended Heroes booster bundle" : "2+1 Ascended Heroes kluis\n2\u00d7 Booster pack Ascended Heroes", src: tt ? "tiktok" : "shopify" });
+      pushOrder({ id, name: (tt ? "Sanne" : "Jan") + " \u00b7 #10" + id.slice(-2), product: tt ? "Ascended Heroes booster bundle" : "2+1 Ascended Heroes kluis\n2\u00d7 Booster pack Ascended Heroes", src: tt ? "tiktok" : "shopify", postcode: tt ? "7511 AB" : "1012 JS" });
       return json(res, { ok: true });
     }
     if (url.pathname === "/api/print" && req.method === "POST") {
@@ -658,7 +659,7 @@ small{color:#a89b82} code{background:#17140f;padding:.1rem .3rem;border-radius:4
 <input id="labelShiftX" inputmode="decimal" value="${esc(config.labelShiftX ?? 0)}" style="max-width:160px">
 <label>Label verschuiven – verticaal in mm (min = omhoog, plus = omlaag)</label>
 <input id="labelShiftY" inputmode="decimal" value="${esc(config.labelShiftY ?? 0)}" style="max-width:160px">
-<br><button onclick="post('/api/config',{labelShiftX:parseFloat(labelShiftX.value.replace(',','.'))||0,labelShiftY:parseFloat(labelShiftY.value.replace(',','.'))||0}).then(()=>post('/api/print',{name:'Sanne \u00b7 #1064',product:'2+1 Ascended Heroes kluis',no:'test',shop:'The TCG Plug'})).then(r=>msg(r.ok?'Testlabel verstuurd naar '+r.printer:'Mislukt: '+r.error))">Opslaan en testlabel printen</button>
+<br><button onclick="post('/api/config',{labelShiftX:parseFloat(labelShiftX.value.replace(',','.'))||0,labelShiftY:parseFloat(labelShiftY.value.replace(',','.'))||0}).then(()=>post('/api/print',{name:'Sanne V. \u00b7 #1064',product:'2+1 Ascended Heroes kluis',no:'test',shop:'The TCG Plug',postcode:'7511 AB'})).then(r=>msg(r.ok?'Testlabel verstuurd naar '+r.printer:'Mislukt: '+r.error))">Opslaan en testlabel printen</button>
 
 <h2>OBS-strook</h2>
 <p>Een smalle strook met de kluis, wie er aan de beurt is en de God Pack-kaarten, met doorzichtige achtergrond. Voeg in OBS een <b>Browserbron</b> toe met:</p>

@@ -735,7 +735,7 @@ body.present .list{max-height:none}
       '.p{font-size:' + pSize.toFixed(2) + 'mm;line-height:1.15;flex:1;min-height:0;overflow:hidden;white-space:pre-line;margin:0.6mm 0;text-align:center}' +
       '.m{display:flex;justify-content:center;gap:2.5mm;font-size:' + Math.max(1.8, Math.min(2.6, H * 0.08)).toFixed(2) + 'mm;border-top:0.3mm solid #000;padding-top:0.6mm}' +
       '</style></head><body><div class="l"><div class="n">' + e(name) + '</div><div class="p">' + e(prod) + '</div>' +
-      '<div class="m"><span>' + e(state.name) + '</span><span>' + date + ' · #' + no + '</span></div></div>' +
+      '<div class="m">' + (c.postcode ? '<span><b>' + e(c.postcode) + '</b></span>' : '') + '<span>' + e(state.name) + '</span><span>' + date + ' · #' + no + '</span></div></div>' +
       '<script>(function(){var n=document.querySelector(".n"),p=document.querySelector(".p"),fs;' +
       'fs=parseFloat(n.style.fontSize)||' + nSize.toFixed(2) + ';while(n.scrollWidth>n.clientWidth&&fs>1.6){fs*=0.94;n.style.fontSize=fs+"mm";}' +
       'fs=' + pSize.toFixed(2) + ';while(p.scrollHeight>p.clientHeight+1&&fs>1.6){fs*=0.94;p.style.fontSize=fs+"mm";}})();<\/script></body></html>';
@@ -744,7 +744,7 @@ body.present .list{max-height:none}
   // Via het programma: label gaat rechtstreeks via DYMO Connect naar de Dymo. Lukt dat niet, dan het gewone printvenster.
   function sendLabel(c, no){
     if (!LOCAL) return printViaBrowser(c, no);
-    fetch("/api/print", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({name:c.name, product:c.product||"", no:no, shop:state.name})})
+    fetch("/api/print", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({name:c.name, product:c.product||"", no:no, shop:state.name, postcode:c.postcode||""})})
       .then(r => r.json()).then(j => {
         if (j.ok) return;
         // Het programma bewaart de sticker en print hem vanzelf zodra de printer weer reageert
@@ -1366,7 +1366,7 @@ body.present .list{max-height:none}
       const o = JSON.parse(e.data);
       if (state.seenOrders.includes(o.id)) return;
       state.seenOrders.push(o.id); if (state.seenOrders.length > 1000) state.seenOrders.splice(0, 200);
-      enqueue(o.name, o.product, {shop:true, src:o.src || "tiktok", orderId:o.id});
+      enqueue(o.name, o.product, {shop:true, src:o.src || "tiktok", orderId:o.id, postcode:o.postcode || ""});
       toast("🛒 Nieuwe bestelling: " + o.name + " – " + o.product);
     });
     // ===== Live chat =====

@@ -1,11 +1,11 @@
 {
-  "version": "1.1.4",
-  "notes": "Naam met voorletters achternaam (Tim V., Tim vdB.), zodat dubbele voornamen uit elkaar te houden zijn; gemiste stickers worden alsnog geprint",
+  "version": "1.1.5",
+  "notes": "Postcode op de sticker; naam met voorletters achternaam (Tim V., Tim vdB.); gemiste stickers worden alsnog geprint",
   "files": {
-    "server.js": "810116089671778403894e097997d636dd60a6f17e15f016adf45f55c44fdd73",
-    "public/index.html": "ff956ee5e632c9e88f722a8380e37469f9f19688fe3c13fa31d29188a9b30762",
+    "server.js": "3dbf1a75c55be3bf0357d0cf7ef681cc6eee3dbb9ed2cb86b0ca5af390016894",
+    "public/index.html": "25ca67ffb59ad6ad0bed8cb0b0164204a0cf9c9eafde422d635098914d41f5a3",
     "public/strook.html": "e529f8b2c672752ac343f87fbf90de2fa134f59c928fa76e49f5ace1864fc876",
     "package.json": "d323007699b506e6bdd1357957fd5e418d195e50a9c45f38b8fbe6038ef9670a",
-    "LEESMIJ.md": "cdeb665faa331062916682353a03efbf935224a706870a3db6a4cd2e2b94580a"
+    "LEESMIJ.md": "b40f385e2961e515b5cd40da23902ed2eaff9360fd26e984dad23d016b3022b9"
   }
 }
