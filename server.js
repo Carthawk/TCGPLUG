@@ -375,7 +375,40 @@ function labelXml({ name, product, footer }) {
     textObject("ONDER", footer, 7, false, 110 + dx, 1110 + dy, 2840, 250, "Center") +
     `</DieCutLabel>`;
 }
+// ---------- Printen naar een gewone Windows-printer (bijv. LW650 van 123inkt) ----------
+// Zelfde aanpak als de Whatnot-Stickerprinter: PowerShell + System.Drawing, rechtstreeks naar de printer
+const WINPRINT_PS = "param([string]$JobFile)\n$ErrorActionPreference = 'Stop'\nAdd-Type -AssemblyName System.Drawing\n$job = Get-Content -Raw -Encoding UTF8 -LiteralPath $JobFile | ConvertFrom-Json\nif ($job.list) { [System.Drawing.Printing.PrinterSettings]::InstalledPrinters | ForEach-Object { $_ }; exit 0 }\nfunction Get-FitFont($g, $text, $maxW, $start, $style) {\n  $size = [double]$start\n  while ($true) {\n    $f = New-Object System.Drawing.Font('Segoe UI', [single]$size, $style)\n    if ($g.MeasureString($text, $f).Width -le $maxW -or $size -le 6) { return $f }\n    $f.Dispose(); $size -= 0.5\n  }\n}\n$doc = New-Object System.Drawing.Printing.PrintDocument\ntry {\n  $doc.DocumentName = 'TCG Plug sticker'\n  if ($job.printer) { $doc.PrinterSettings.PrinterName = [string]$job.printer }\n  if (-not $doc.PrinterSettings.IsValid) { throw (\"Printer '\" + $job.printer + \"' niet gevonden in Windows\") }\n  # Labelmaat in honderdste inch: L = lange kant, S = korte kant\n  $L = [int]$job.longH; $S = [int]$job.shortH\n  $ps = $null\n  foreach ($p in @($doc.PrinterSettings.PaperSizes)) {\n    $a = [Math]::Min($p.Width, $p.Height); $c = [Math]::Max($p.Width, $p.Height)\n    if ([Math]::Abs($a - $S) -le 6 -and [Math]::Abs($c - $L) -le 8) { $ps = $p; break }\n  }\n  if (-not $ps) { $ps = New-Object System.Drawing.Printing.PaperSize('Eigen maat', $S, $L) }\n  $doc.DefaultPageSettings.PaperSize = $ps\n  $doc.DefaultPageSettings.Landscape = ($ps.Width -lt $ps.Height)\n  $doc.DefaultPageSettings.Margins = New-Object System.Drawing.Printing.Margins(0, 0, 0, 0)\n  $doc.OriginAtMargins = $false\n  $doc.PrintController = New-Object System.Drawing.Printing.StandardPrintController\n  $script:J = $job; $script:LW = $L; $script:LH = $S\n  $doc.add_PrintPage({ param($s, $ev)\n    $g = $ev.Graphics\n    $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit\n    $mm = 100 / 25.4\n    $g.TranslateTransform([single](-$ev.PageSettings.HardMarginX + [double]$script:J.shiftX * $mm), [single](-$ev.PageSettings.HardMarginY + [double]$script:J.shiftY * $mm))\n    $W = [double]$script:LW; $H = [double]$script:LH\n    $k = [Math]::Max(0.8, [Math]::Min(1.8, $H / 98.0))\n    $pad = 6 * $k; $maxW = $W - 2 * $pad\n    $black = [System.Drawing.Brushes]::Black\n    $fName = Get-FitFont $g ([string]$script:J.name) $maxW (15 * $k) ([System.Drawing.FontStyle]::Bold)\n    $fProd = Get-FitFont $g ([string]$script:J.product) $maxW (9.5 * $k) ([System.Drawing.FontStyle]::Regular)\n    $fFoot = Get-FitFont $g ([string]$script:J.footer) $maxW (6.5 * $k) ([System.Drawing.FontStyle]::Bold)\n    $hN = $g.MeasureString([string]$script:J.name, $fName).Height\n    $hP = $g.MeasureString([string]$script:J.product, $fProd).Height\n    $hF = $g.MeasureString([string]$script:J.footer, $fFoot).Height\n    $gap = ($H - 2 * $pad - $hN - $hP - $hF) / 2\n    if ($gap -lt 0) { $gap = 0 }\n    $y = $pad\n    foreach ($row in @(@([string]$script:J.name, $fName, $hN), @([string]$script:J.product, $fProd, $hP), @([string]$script:J.footer, $fFoot, $hF))) {\n      $tw = $g.MeasureString($row[0], $row[1]).Width\n      $g.DrawString($row[0], $row[1], $black, [single](($W - $tw) / 2), [single]$y)\n      $y += $row[2] + $gap\n    }\n    $fName.Dispose(); $fProd.Dispose(); $fFoot.Dispose()\n    $ev.HasMorePages = $false\n  })\n  $doc.Print()\n  Write-Output ('OK ' + $doc.PrinterSettings.PrinterName)\n} finally { $doc.Dispose() }\n";
+const LABEL_SIZES = { "89x28": [350, 110], "89x36": [350, 142], "54x25": [213, 98], "57x32": [224, 126], "62x29": [244, 114], "102x51": [402, 201] };
+function runWinPrint(job){
+  return new Promise((resolve, reject) => {
+    if (process.platform !== "win32") return reject(new Error("Printen via Windows werkt alleen op Windows"));
+    const ps1 = path.join(DATA, "print-windows.ps1"), jf = path.join(DATA, "print-job-" + Date.now() + ".json");
+    try { fs.writeFileSync(ps1, "\ufeff" + WINPRINT_PS, "utf8"); fs.writeFileSync(jf, JSON.stringify(job), "utf8"); } catch (e) { return reject(e); }
+    require("child_process").execFile("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1, "-JobFile", jf], { windowsHide: true, timeout: 30000 }, (err, out, errOut) => {
+      fs.unlink(jf, () => {});
+      if (err) return reject(new Error(((errOut || "") + " " + (err.message || "")).replace(/\s+/g, " ").trim().slice(0, 300) || "Printen via Windows mislukt"));
+      resolve(String(out || ""));
+    });
+  });
+}
+async function windowsPrinters(){
+  const out = await runWinPrint({ list: true });
+  return out.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+}
+async function printWindows({ name, product, footer }){
+  const [L, S] = LABEL_SIZES[config.winLabelSize || "89x28"] || LABEL_SIZES["89x28"];
+  const out = await runWinPrint({ printer: config.winPrinter || "", name, product: String(product || "").split("\n").join(" · "), footer, longH: L, shortH: S, shiftX: Number(config.labelShiftX) || 0, shiftY: Number(config.labelShiftY) || 0 });
+  const used = (out.match(/OK (.+)/) || [])[1] || config.winPrinter || "Windows-printer";
+  log(`\ud83c\udff7\ufe0f Label geprint op ${used.trim()}: ${name} \u2013 ${product}`);
+  return used.trim();
+}
+
 async function printLabel({ name, product, no, shop, postcode }) {
+  if (config.printMethod === "windows"){
+    const date = new Date().toLocaleDateString("nl-NL", { day: "2-digit", month: "2-digit", year: "numeric" });
+    const footer = (postcode ? `${postcode}   \u00b7   ` : "") + `${shop || "The TCG Plug"}   \u00b7   ${date}   \u00b7   #${no}`;
+    return printWindows({ name, product, footer });
+  }
   const printers = await dymoPrinters();
   // Voorkeur: zelf gekozen printer > verbonden LabelWriter > LabelWriter Wireless via USB (DYMO meldt die soms onterecht als niet verbonden)
   const pick = printers.find(p => config.dymoPrinter && p.name === config.dymoPrinter) ||
@@ -500,7 +533,7 @@ const server = http.createServer(async (req, res) => {
     // OBS-strook (alleen kijken): http://localhost:3000/strook
     if (url.pathname === "/strook" || url.pathname === "/banner") return html(res, fs.readFileSync(path.join(DIR, "public", "strook.html"), "utf8"));
     if (url.pathname === "/api/versie") return json(res, { v: VERSION });
-    if (url.pathname === "/api/crack" && req.method === "POST") { const b = await readBody(req); broadcast("crack", { name: String(b?.name || "") }); return json(res, { ok: true }); }
+    if (url.pathname === "/api/crack" && req.method === "POST") { const b = await readBody(req); broadcast("crack", { name: String(b?.name || ""), vault: String(b?.vault || "ah") }); return json(res, { ok: true }); }
     if (url.pathname === "/events") {
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" });
       const kijker = url.searchParams.has("kijk");
@@ -568,6 +601,10 @@ const server = http.createServer(async (req, res) => {
         else retryLabels();
       }
       return json(res, labelStatus());
+    }
+    if (url.pathname === "/api/winprinters") {
+      try { return json(res, { ok: true, printers: await windowsPrinters(), current: config.winPrinter || "" }); }
+      catch (e) { return json(res, { ok: false, error: e.message }); }
     }
     if (url.pathname === "/api/printers") {
       try { return json(res, { ok: true, printers: await dymoPrinters() }); }
@@ -652,14 +689,35 @@ small{color:#a89b82} code{background:#17140f;padding:.1rem .3rem;border-radius:4
 <textarea id="aliases" rows="4" placeholder="Booster Bundle = Ascended Heroes bundle">${esc(aliases)}</textarea>
 <button onclick="saveCfg()">Opslaan</button>
 
-<h2>Labelprinter (Dymo)</h2>
-<p>Labels gaan rechtstreeks via DYMO Connect naar de printer. DYMO Connect moet daarvoor geïnstalleerd zijn; het hoeft niet open te staan.</p>
-<div id="dymo">Printers zoeken…</div>
+<h2>Labelprinter</h2>
+<label>Soort printer</label>
+<select id="printMethod" onchange="pmChange()" style="width:100%;background:#17140f;border:1px solid #3d3322;color:#f4efe4;border-radius:8px;padding:.6rem;font:inherit">
+<option value="dymo"${config.printMethod !== "windows" ? " selected" : ""}>Dymo (via DYMO Connect)</option>
+<option value="windows"${config.printMethod === "windows" ? " selected" : ""}>Andere labelprinter via Windows (bijv. LW650)</option>
+</select>
+<div id="pmDymo"${config.printMethod === "windows" ? " hidden" : ""}><p>Labels gaan rechtstreeks via DYMO Connect naar de printer. DYMO Connect moet daarvoor geïnstalleerd zijn; het hoeft niet open te staan.</p>
+<div id="dymo">Printers zoeken…</div></div>
+<div id="pmWin"${config.printMethod === "windows" ? "" : " hidden"}>
+<p>Labels gaan rechtstreeks via Windows naar de gekozen printer, net als bij de Whatnot-Stickerprinter.</p>
+<label>Printer</label>
+<select id="winPrinter" style="width:100%;background:#17140f;border:1px solid #3d3322;color:#f4efe4;border-radius:8px;padding:.6rem;font:inherit"><option value="${esc(config.winPrinter || "")}">${esc(config.winPrinter || "Printers zoeken…")}</option></select>
+<label>Labelmaat</label>
+<select id="winLabelSize" style="width:100%;background:#17140f;border:1px solid #3d3322;color:#f4efe4;border-radius:8px;padding:.6rem;font:inherit">
+${[["89x28","89 × 28 mm"],["89x36","89 × 36 mm"],["54x25","54 × 25 mm"],["57x32","57 × 32 mm"],["62x29","62 × 29 mm"],["102x51","102 × 51 mm"]].map(([v,t]) => `<option value="${v}"${(config.winLabelSize || "89x28") === v ? " selected" : ""}>${t}</option>`).join("")}
+</select>
+<button onclick="post('/api/config',{printMethod:'windows',winPrinter:winPrinter.value,winLabelSize:winLabelSize.value}).then(()=>msg('Printer opgeslagen'))">Printer opslaan</button>
+</div>
+<script>
+function pmChange(){ const w = printMethod.value === "windows"; pmDymo.hidden = w; pmWin.hidden = !w; post('/api/config',{printMethod:printMethod.value}); if (w) loadWin(); }
+function loadWin(){ fetch('/api/winprinters').then(r=>r.json()).then(j=>{ if(!j.ok){ winPrinter.innerHTML='<option value="">'+(j.error||'Geen printers gevonden')+'</option>'; return; }
+  const cur = j.current || ''; winPrinter.innerHTML = j.printers.map(p=>'<option'+(p===cur||(!cur&&/LW|label|650/i.test(p))?' selected':'')+'>'+p.replace(/</g,'&lt;')+'</option>').join(''); }).catch(()=>{}); }
+if (printMethod.value === "windows") loadWin();
+</script>
 <label>Label verschuiven – horizontaal in mm (min = naar links, plus = naar rechts)</label>
 <input id="labelShiftX" inputmode="decimal" value="${esc(config.labelShiftX ?? 0)}" style="max-width:160px">
 <label>Label verschuiven – verticaal in mm (min = omhoog, plus = omlaag)</label>
 <input id="labelShiftY" inputmode="decimal" value="${esc(config.labelShiftY ?? 0)}" style="max-width:160px">
-<br><button onclick="post('/api/config',{labelShiftX:parseFloat(labelShiftX.value.replace(',','.'))||0,labelShiftY:parseFloat(labelShiftY.value.replace(',','.'))||0}).then(()=>post('/api/print',{name:'Sanne V. \u00b7 #1064',product:'2+1 Ascended Heroes kluis',no:'test',shop:'The TCG Plug',postcode:'7511 AB'})).then(r=>msg(r.ok?'Testlabel verstuurd naar '+r.printer:'Mislukt: '+r.error))">Opslaan en testlabel printen</button>
+<br><button onclick="post('/api/config',{printMethod:printMethod.value,winPrinter:winPrinter.value,winLabelSize:winLabelSize.value,labelShiftX:parseFloat(labelShiftX.value.replace(',','.'))||0,labelShiftY:parseFloat(labelShiftY.value.replace(',','.'))||0}).then(()=>post('/api/print',{name:'Sanne V. \u00b7 #1064',product:'2+1 Ascended Heroes kluis',no:'test',shop:'The TCG Plug',postcode:'7511 AB'})).then(r=>msg(r.ok?'Testlabel verstuurd naar '+r.printer:'Mislukt: '+r.error))">Opslaan en testlabel printen</button>
 
 <h2>OBS-strook</h2>
 <p>Een smalle strook met de kluis, wie er aan de beurt is en de God Pack-kaarten, met doorzichtige achtergrond. Voeg in OBS een <b>Browserbron</b> toe met:</p>

@@ -196,6 +196,39 @@ body.present .cracked-hint{display:none}
 @keyframes simpress{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px var(--live),0 0 24px var(--live);transform:scale(.94)}}
 #toast:not(.on){visibility:hidden;transition:transform .4s,visibility 0s .4s}
 #shopStatus[hidden],#chatBtn[hidden]{display:none}
+/* ===== Tweede kluis (30th Celebration) ===== */
+section.vault2[hidden]{display:none !important}
+html body main section.vault2 .godpack{display:none !important}
+html body main section.vault2 .win .mews{display:flex !important}
+html body main section.vault2.panel > .win{margin-top:auto !important}
+#v2_vaultTitle{justify-content:center;text-align:center;text-transform:uppercase;letter-spacing:.05em}
+html body.two-vaults .win #winText,html body.two-vaults #v2_winText{font-size:clamp(1rem,1.3vw,1.45rem) !important}
+html body main section.vault2{display:flex;flex-direction:column}
+html body.two-vaults .total-stat{font-size:clamp(1.2rem,1.75vw,2.3rem) !important}
+html body.two-vaults #packCount,html body.two-vaults #v2_packCount{font-size:clamp(1.5rem,2.1vw,2.9rem) !important}
+html body.two-vaults #vaultTitle,html body.two-vaults #v2_vaultTitle{font-size:clamp(.95rem,1.15vw,1.35rem)}
+html body.two-vaults .gp-title{font-size:clamp(1.5rem,2.5vw,3rem) !important;white-space:nowrap}
+html body.two-vaults .gp-fan{height:clamp(95px,13vh,165px)}
+html body.two-vaults .gp-card{margin:0 -20px}
+html body.two-vaults .win #winText,html body.two-vaults #v2_winText{font-size:clamp(.8rem,1.12vw,1.45rem) !important}
+@media (max-width:1600px){html body.two-vaults.chat-open main{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(200px,250px);gap:.9rem;padding-left:.9rem;padding-right:.9rem}}
+html body.two-vaults .q-value-l{font-size:.8rem}
+html body.two-vaults .q-value-p{font-size:.9rem}
+body.two-vaults .win .mew{width:clamp(70px,9.5vh,125px) !important}
+.safe #v2_totalValue{font-family:var(--display);font-weight:700;font-size:4.9cqw !important;color:#f6d47a;white-space:nowrap;line-height:1}
+.safe #v2_totalValue .cents{font-size:.58em;vertical-align:.62em;margin-left:.04em}
+#v2_packCount{font-size:min(3.4rem,22cqw) !important;line-height:1.05;color:var(--text)}
+#v2_winText{width:100%;text-align:center;background:transparent;border:0;font-family:var(--display);font-weight:700;font-size:clamp(1.2rem,1.9vw,1.9rem) !important;color:var(--brass-hi);padding:0}
+#v2_winText:focus{outline:none;border-bottom:1px dashed var(--brass)}
+body.two-vaults main{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1900px}
+body.two-vaults.chat-open main{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(240px,330px);max-width:none}
+@media (max-width:1250px){body.two-vaults.chat-open main{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(200px,260px)}}
+@media (max-width:860px){body.two-vaults main,body.two-vaults.chat-open main{grid-template-columns:1fr}}
+body.two-vaults{--below-safe:720px}
+body.two-vaults.present{--below-safe:640px}
+.q-value2{margin-top:.6rem !important}
+body.two-vaults .q-value{padding:.55rem .9rem !important}
+body.two-vaults .q-value strong{font-size:clamp(1.4rem,2.2vw,2.2rem) !important}
 /* Melding als stickers niet geprint konden worden */
 #labelWarn{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:14px;background:#3a1410;border:2px solid #ff6b4a;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 24px rgba(255,107,74,.45);max-width:min(900px,92vw)}
 #labelWarn[hidden]{display:none}
@@ -534,6 +567,16 @@ body.present .list{max-height:none}
     <label for="packPrice">Waarde per pack</label>
     <span class="price-in">€ <input id="packPrice" inputmode="decimal" aria-label="Waarde per pack in euro" value="16,99"></span>
   </div>
+  <h4>Tweede kluis: 30th Celebration</h4>
+  <div class="label-set"><label class="switch"><input type="checkbox" id="v2On"> 30th Celebration-kluis tonen</label></div>
+  <div class="label-set price-set">
+    <label for="v2Packs">Aantal packs</label>
+    <span class="price-in"><input id="v2Packs" inputmode="numeric" aria-label="Aantal packs in de 30th Celebration-kluis" style="width:5.5em"></span>
+  </div>
+  <div class="label-set price-set">
+    <label for="v2Price">Waarde per pack</label>
+    <span class="price-in">€ <input id="v2Price" inputmode="decimal" aria-label="Waarde per pack in de 30th Celebration-kluis"></span>
+  </div>
   <h4>Verwijderde klanten</h4>
   <ul class="list removed-list" id="removedList" aria-label="Verwijderde klanten"></ul>
   <h4>Labels</h4>
@@ -694,6 +737,7 @@ body.present .list{max-height:none}
       : `<li class="empty" style="background:none;border:0">Geen verwijderde klanten.</li>`;
     const top = Object.entries(state.customers).sort((a,b)=>b[1].last-a[1].last).slice(0,12);
     $("chips").innerHTML = top.length ? `<span>Vaste klanten:</span>` + top.map(([n])=>`<button class="chip" data-chip="${esc(n)}">${esc(n)}</button>`).join("") : "";
+    if (window.__v2ready) renderV2();
   }
   const update = fn => { fn(); save(); render(); };
 
@@ -1007,9 +1051,98 @@ body.present .list{max-height:none}
   function closeCrack(){
     crackTimers.forEach(t => { clearTimeout(t); clearInterval(t); }); crackTimers = [];
     $("cracked").classList.remove("on"); safe.classList.remove("open");
+    document.querySelectorAll(".safe.open").forEach(x => x.classList.remove("open"));
+    $("crackedTitle").textContent = theme().crack;
   }
   $("cracked").addEventListener("click", closeCrack);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && $("cracked").classList.contains("on")) closeCrack(); });
+
+  // ===== Tweede kluis: 30th Celebration (eigen packs, prijs en kraken) =====
+  if (!state.v2) state.v2 = { on:true, packs:100, price:18.25, winText:"Pull een RGB Mew en win de kluis!" };
+  const sec1 = document.querySelector('section[aria-labelledby="vaultTitle"]');
+  const sec2 = sec1.cloneNode(true);
+  sec2.classList.add("vault2");
+  sec2.querySelectorAll(".old-dial, .godpack").forEach(n => n.remove());
+  sec2.querySelectorAll("[id]").forEach(n => { n.id = "v2_" + n.id; });
+  sec2.setAttribute("aria-labelledby", "v2_vaultTitle");
+  sec1.after(sec2);
+  const q2 = document.createElement("div");
+  q2.className = "q-value q-value2"; q2.setAttribute("aria-live", "polite");
+  q2.innerHTML = '<span class="q-value-l">30th Celebration kluis</span><strong id="qValue2">\u20ac 0,00</strong><span class="q-value-p" id="qPacks2"></span>';
+  document.querySelector(".q-value").after(q2);
+  const safe2 = sec2.querySelector(".safe"), wheel2 = sec2.querySelector(".v-wheel"), ring2 = $("v2_vRing");
+  let shown2 = null;
+  function renderV2(){
+    const v = state.v2, on = !!v.on;
+    document.body.classList.toggle("two-vaults", on);
+    sec2.hidden = !on; q2.hidden = !on;
+    $("qValueLabel").textContent = on ? "Ascended Heroes kluis" : "Waarde van de kluis";
+    $("v2_vaultTitle").textContent = "30th Celebration kluis";
+    const total = Math.round((Number(v.packs)||0) * (Number(v.price)||0) * 100) / 100;
+    const txt = fmt.format(total), ci = txt.lastIndexOf(",");
+    const tv = $("v2_totalValue");
+    if (shown2 !== total){
+      tv.innerHTML = ci > 0 ? esc(txt.slice(0, ci)) + '<span class="cents">' + esc(txt.slice(ci)) + '</span>' : esc(txt);
+      tv.style.removeProperty("font-size");
+      const maxW = tv.parentElement.clientWidth * 0.86;
+      if (maxW > 0 && tv.scrollWidth > maxW) tv.style.setProperty("font-size", (parseFloat(getComputedStyle(tv).fontSize) * maxW / tv.scrollWidth) + "px", "important");
+      if (shown2 !== null){ tv.classList.remove("bump"); void tv.offsetWidth; tv.classList.add("bump"); }
+      shown2 = total;
+    }
+    $("v2_totalStat").textContent = txt;
+    $("v2_packCount").textContent = v.packs;
+    $("qValue2").textContent = txt;
+    $("qPacks2").textContent = v.packs + " packs 30th Celebration";
+    if (ring2) ring2.style.transform = `rotate(${(Number(v.packs)||0) * 72}deg)`;
+    if (document.activeElement !== $("v2_winText")) $("v2_winText").value = v.winText || "Pull een RGB Mew en win de kluis!";
+    if ($("v2On")) $("v2On").checked = on;
+    if ($("v2Packs") && document.activeElement !== $("v2Packs")) $("v2Packs").value = v.packs;
+    if ($("v2Price") && document.activeElement !== $("v2Price")) $("v2Price").value = Number(v.price||0).toFixed(2).replace(".", ",");
+  }
+  $("v2_packPlus").addEventListener("click", () => update(() => { state.v2.packs = (Number(state.v2.packs)||0) + 1; }));
+  $("v2_packMinus").addEventListener("click", () => update(() => { state.v2.packs = Math.max(0, (Number(state.v2.packs)||0) - 1); }));
+  $("v2_winText").addEventListener("input", e => { state.v2.winText = e.target.value; save(); });
+  $("v2On").addEventListener("change", e => update(() => { state.v2.on = e.target.checked; }));
+  $("v2Packs").addEventListener("change", e => update(() => { state.v2.packs = Math.max(0, parseInt(e.target.value, 10) || 0); }));
+  $("v2Price").addEventListener("change", e => update(() => { state.v2.price = parseEuro(e.target.value); }));
+  // Toetsen in presentatiemodus: ] = pack erbij, [ = pack eraf (30th-kluis)
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT" || !state.v2.on) return;
+    if (e.key === "]") $("v2_packPlus").click();
+    if (e.key === "[") $("v2_packMinus").click();
+  });
+  // Kraken: 5x binnen 2 seconden op het wiel van de 30th-kluis
+  let taps2 = 0, tapTimer2 = null;
+  wheel2.addEventListener("click", () => {
+    if (safe2.classList.contains("open")) return;
+    wheel2.classList.remove("tap"); void wheel2.offsetWidth; wheel2.classList.add("tap");
+    taps2++; clearTimeout(tapTimer2); tapTimer2 = setTimeout(() => taps2 = 0, 2000);
+    if (taps2 >= 5){ taps2 = 0; crack2(); }
+  });
+  function crack2(){
+    if (IS_LOCAL) fetch("/api/crack", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({name: state.current ? state.current.name : "", vault: "30th"})}).catch(()=>{});
+    if (safe2.classList.contains("open")) return;
+    const total = Math.round((Number(state.v2.packs)||0) * (Number(state.v2.price)||0) * 100) / 100;
+    $("v2_insideValue").textContent = fmt.format(total);
+    $("crackedTitle").textContent = "RGB MEW!";
+    $("crackedWho").textContent = state.current ? state.current.name + " kraakt de kluis!" : "";
+    $("crackedWhat").textContent = state.v2.packs + " packs 30th Celebration \u00b7 " + fmt.format(total);
+    safe2.classList.add("open");
+    const r = safe2.getBoundingClientRect(), cxp = r.left + r.width/2, cyp = r.top + r.height/2;
+    const cannons = n => { burst(0, innerHeight, n, -Math.PI/3, .9, 12, 34); burst(innerWidth, innerHeight, n, -Math.PI*2/3, .9, 12, 34); };
+    const later = (fn, ms) => crackTimers.push(setTimeout(fn, ms + 900));
+    later(()=> burst(cxp, cyp, 400, 0, Math.PI*2, 8, 24), 0);
+    later(()=> cannons(400), 250); later(()=> rain(600), 700); later(()=> cannons(300), 1300);
+    later(()=> rain(500), 1900); later(()=> burst(cxp, cyp, 250, 0, Math.PI*2, 8, 22), 2400);
+    later(()=> cannons(250), 3000); later(()=> rain(450), 3400);
+    later(()=>{ let beat = 0; crackTimers.push(setInterval(()=>{ beat++; rain(110); if (beat % 5 === 0) cannons(160); }, 600)); }, 4200);
+    crackTimers.push(setTimeout(()=> $("cracked").classList.add("on"), 2100));
+  }
+  // bedrag in de draaiknop opnieuw passend maken als het venster van grootte verandert
+  let fitT = null;
+  addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(() => { shown2 = null; renderV2(); }, 150); });
+  window.__v2ready = true;
+  renderV2();
 
   // ===== Gouden confetti =====
   const cv = $("confetti"), cx = cv.getContext("2d");

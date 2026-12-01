@@ -1,11 +1,11 @@
 {
-  "version": "1.1.5",
-  "notes": "Postcode op de sticker; naam met voorletters achternaam (Tim V., Tim vdB.); gemiste stickers worden alsnog geprint",
+  "version": "1.2.1",
+  "notes": "Bewegende strook (lopend lichtje, glans, oplichtende bedragen) met 'Pull God Pack / RGB Mew = kraak de kluis'; twee kluizen; LW650-printer",
   "files": {
-    "server.js": "3dbf1a75c55be3bf0357d0cf7ef681cc6eee3dbb9ed2cb86b0ca5af390016894",
-    "public/index.html": "25ca67ffb59ad6ad0bed8cb0b0164204a0cf9c9eafde422d635098914d41f5a3",
-    "public/strook.html": "e529f8b2c672752ac343f87fbf90de2fa134f59c928fa76e49f5ace1864fc876",
+    "server.js": "0ea3107dd258363afa4fce049a94af6875da6e9234d94f8a63eb62ec9deb09ba",
+    "public/index.html": "d36d9f9ce10a8ff2b8330f29775e97eb7fcb35b4489cb33018fa44022df99bd3",
+    "public/strook.html": "6fa72466196157ba662110b1ff0ecd4ec7e58dbd0b7cd986c0f0ec1e07924360",
     "package.json": "d323007699b506e6bdd1357957fd5e418d195e50a9c45f38b8fbe6038ef9670a",
-    "LEESMIJ.md": "b40f385e2961e515b5cd40da23902ed2eaff9360fd26e984dad23d016b3022b9"
+    "LEESMIJ.md": "7d1daf705003c6d152386ce5a5dea6faba6d56e873dfb595197ce3be9065b3cd"
   }
 }

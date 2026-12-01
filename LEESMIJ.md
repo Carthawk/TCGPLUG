@@ -86,6 +86,22 @@ Klik op **⚙︎ Instellingen** en kies bij **Kluis-thema** het thema. Het progr
 
 Bij **Aantal packs** en **Waarde per pack** kun je de stand daarna altijd nog precies goed zetten. Titel, kaarten onderaan, de kraak-melding (GOD PACK!) en de story gaan automatisch mee.
 
+## Twee kluizen: Ascended Heroes en 30th Celebration
+
+Naast de Ascended Heroes-kluis staat nu een tweede kluis: **30th Celebration** (met de RGB Mews). Elke kluis heeft een eigen stand.
+- Packs en prijs per pack van de 30th-kluis stel je in bij **⚙︎ Instellingen → Tweede kluis: 30th Celebration**. Daar zet je hem ook aan of uit.
+- **+ / −** onder de kluis tellen per kluis. In presentatiemodus: toetsen **+ / −** voor Ascended Heroes en **] / [** voor 30th Celebration.
+- **Kraken:** 5x snel op het wiel van de kluis die gekraakt wordt. Bij de 30th-kluis verschijnt **RGB MEW!**.
+- De **OBS-strook** toont beide kluizen naast elkaar, met wie er aan de beurt is.
+
+## Andere labelprinter (bijv. LW650 van 123inkt)
+
+Het programma kan ook printen naar een labelprinter die géén Dymo is, rechtstreeks via Windows (net als de Whatnot-Stickerprinter):
+1. Installeer de printer gewoon in Windows (met de driver van de fabrikant) en kijk of hij bij **Printers en scanners** staat.
+2. Ga naar `http://localhost:3000/setup`, kies bij **Soort printer** voor **Andere labelprinter via Windows**.
+3. Kies de printer (bijv. de LW650) en de **labelmaat** (bijv. **89 × 28 mm**) en klik op **Printer opslaan**.
+4. Klik op **Opslaan en testlabel printen**. Staat de tekst niet mooi in het midden, verschuif hem dan met de velden *Label verschuiven* (in mm) en print opnieuw.
+
 ## Als een sticker niet print
 
 Reageert de printer even niet (bijvoorbeeld omdat de printservice van DYMO Connect vastloopt), dan raakt er geen sticker kwijt:
