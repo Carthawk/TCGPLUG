@@ -166,7 +166,9 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#f4efe4;width:1080px;tr
     $("lk").hidden = !goal;
     if (goal){
       const reached = likeTot >= goal;
-      $("lkNum").innerHTML = reached ? "<b>\u2764\ufe0f</b> " + shortK(goal) + " LIKES BEHAALD!" : "<b>\u2764\ufe0f</b> " + nf.format(likeTot) + " / " + nf.format(goal);
+      // nog geen aantal binnen van TikTok: dan geen "0" tonen, alleen het doel
+      $("lkNum").innerHTML = reached ? "<b>\u2764\ufe0f</b> " + shortK(goal) + " LIKES BEHAALD!" : (likeTot > 0 ? "<b>\u2764\ufe0f</b> " + nf.format(likeTot) + " / " + nf.format(goal) : "<b>\u2764\ufe0f</b> " + shortK(goal) + " LIKES =");
+      $("lkBar").parentElement.style.display = likeTot > 0 || reached ? "" : "none";
       $("lkBar").style.width = Math.min(100, likeTot / goal * 100).toFixed(1) + "%";
       box.classList.toggle("won", reached);
       if (reached && wonGoal !== goal){ wonGoal = goal; confettiUnder(); }

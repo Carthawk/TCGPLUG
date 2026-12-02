@@ -285,8 +285,8 @@ async function startLive() {
   // Totaal aantal likes van de live doorgeven aan de strook (hooguit 2x per seconde)
   if (WebcastEvent.LIKE) live.on(WebcastEvent.LIKE, d => {
     const tot = Number(d?.totalLikeCount ?? d?.totalLikes ?? 0);
-    if (tot > likeTotal) likeTotal = tot; else if (!tot) likeTotal += Number(d?.likeCount || 0);
-    if (!likeTimer) likeTimer = setTimeout(() => { likeTimer = null; broadcast("likes", { total: likeTotal }); }, 500);
+    if (!likeSeen){ likeSeen = true; log(`\u2764\ufe0f Eerste like ontvangen (totaal volgens TikTok: ${tot})`); }
+    setLikes(tot > 0 ? tot : likeTotal + Number(d?.likeCount || 0));
   });
   // Live-chat doorsturen naar het dashboard
   live.on(WebcastEvent.CHAT, d => {
@@ -313,14 +313,39 @@ async function startLive() {
     fs.appendFile(path.join(DATA, "live-shopping-log.jsonl"), JSON.stringify(d) + "\n", () => {});
   });
   live.on(ControlEvent.DISCONNECTED, () => { setChatState(false, "live-chat verbroken, opnieuw verbinden…"); log("Live-chat verbroken, opnieuw proberen over 60 s"); liveRetry = setTimeout(startLive, 60000); });
-  try { await live.connect(); setChatState(true, "@" + config.tiktokUsername + " live"); log(`Live-chat van @${config.tiktokUsername} verbonden`); }
+  try { await live.connect(); setChatState(true, "@" + config.tiktokUsername + " live"); log(`Live-chat van @${config.tiktokUsername} verbonden`);
+    setLikes(findLikes(live.roomInfo)); pollRoomLikes(); clearInterval(likePoll); likePoll = setInterval(pollRoomLikes, 60000); }
   catch (e) { setChatState(false, "nog niet live – opnieuw proberen…"); log("Live-chat nog niet live of niet bereikbaar, opnieuw over 60 s:", e.message || e); liveRetry = setTimeout(startLive, 60000); }
 }
 
 // ---------- Labels printen via DYMO Connect ----------
 // DYMO Connect draait een printservice op deze computer (dezelfde die kassasystemen gebruiken).
 // Het programma stuurt het label daar rechtstreeks naartoe: geen printvenster, geen Windows-printer nodig.
-let likeTotal = 0, likeTimer = null;
+let likeTotal = 0, likeTimer = null, likeSeen = false, likePoll = null;
+function setLikes(n){
+  n = Number(n) || 0;
+  if (n <= likeTotal) return;
+  likeTotal = n;
+  if (!likeTimer) likeTimer = setTimeout(() => { likeTimer = null; broadcast("likes", { total: likeTotal }); }, 500);
+}
+// Zoekt in de kamerinformatie van TikTok naar het totaal aantal likes van de live
+function findLikes(o, depth = 0){
+  if (!o || typeof o !== "object" || depth > 6) return 0;
+  let best = 0;
+  for (const [k, v] of Object.entries(o)){
+    if (/^(like_?count|total_?like_?count|likes?)$/i.test(k) && Number(v) > best) best = Number(v);
+    else if (v && typeof v === "object") best = Math.max(best, findLikes(v, depth + 1));
+  }
+  return best;
+}
+async function pollRoomLikes(){
+  try {
+    if (!live || typeof live.fetchRoomInfo !== "function") return;
+    const info = await live.fetchRoomInfo();
+    const n = findLikes(info);
+    if (n > 0){ const was = likeTotal; setLikes(n); if (n > was) log(`\u2764\ufe0f Likes van de live: ${n.toLocaleString("nl-NL")}`); }
+  } catch (e) { /* stil: likes komen dan via de like-berichten */ }
+}
 let dymoPort = null;
 function dymoRequest(port, pathname, method = "GET", form = null) {
   return new Promise((resolve, reject) => {
