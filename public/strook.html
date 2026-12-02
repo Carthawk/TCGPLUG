@@ -137,7 +137,8 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#f4efe4;width:1080px;tr
   }
   function show(st){
     if (!st) return;
-    showUnder(st.underText === undefined ? "\ud83c\udf81 150K LIKES = GIVEAWAY 30TH PACK \u2764\ufe0f" : st.underText);
+    if (st.underText === undefined) showUnder("\ud83c\udf81 150K LIKES = GIVEAWAY 30TH PACK \u2764\ufe0f");
+    else showUnder(String(st.underText || "").trim() ? [st.underPre, st.underText, st.underPost].filter(Boolean).join(" ") : "");
     $("setName").textContent = SETS[st.theme] || SETS["30th"];
     const packs = Number(st.packs) || 0, price = Number(st.price) || 0;
     $("packs").textContent = packs + " packs";

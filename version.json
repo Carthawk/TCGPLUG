@@ -1,10 +1,10 @@
 {
   "version": "1.2.2",
-  "notes": "Instelbare tekst onder de strook (bijv. 150K LIKES = GIVEAWAY 30TH PACK), licht bewegend",
+  "notes": "Instelbare tekst onder de strook met aanklikbare emoji ervoor en erachter, licht bewegend",
   "files": {
     "server.js": "c2c02b00e74dcec55d82f88f4ab1694664f7286942dbae251507a2232c37d17d",
-    "public/index.html": "e612351b97145f9f614651aca9e247001295f89707fa4d78d014d104bdb14b96",
-    "public/strook.html": "3016ebafcc7b5f4e5695b9f87a766529f9dfe1f27c35f91556a9a1ef01d27a2c",
+    "public/index.html": "b520203f7c95ffadeb41fda00c12a5b7b07fb1afad99f873b801607b528e7388",
+    "public/strook.html": "facb0702e2f46901545ee908be4219f86d4a2aebd54eb3663dfd9097ba1ecb88",
     "package.json": "d323007699b506e6bdd1357957fd5e418d195e50a9c45f38b8fbe6038ef9670a",
     "LEESMIJ.md": "137fa30ca3ae77357e635de6ccf92d8d8880f3f7a23c08ff2ee4cc1e7c40aa31"
   }

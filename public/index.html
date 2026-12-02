@@ -196,6 +196,14 @@ body.present .cracked-hint{display:none}
 @keyframes simpress{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px var(--live),0 0 24px var(--live);transform:scale(.94)}}
 #toast:not(.on){visibility:hidden;transition:transform .4s,visibility 0s .4s}
 #shopStatus[hidden],#chatBtn[hidden]{display:none}
+.emo-row{display:flex;flex-direction:column;gap:.3rem;margin:.5rem 0}
+.emo-l{font-size:.82rem;color:var(--muted,#b5a88e)}
+.emo-btns{display:flex;flex-wrap:wrap;gap:.3rem}
+.emo{width:2.3rem;height:2.3rem;border-radius:.55rem;border:1px solid #3d3322;background:#17140f;color:#b5a88e;font-size:1.2rem;line-height:1;cursor:pointer;padding:0}
+.emo:hover{border-color:#b8862b}
+.emo.on{border:2px solid #f6d47a;background:#2a2214;box-shadow:0 0 10px rgba(246,212,122,.45)}
+.under-prev{margin:.4rem 0 .2rem;padding:.45rem .9rem;border:1px solid #b8862b;border-radius:999px;text-align:center;font-weight:800;color:#f6d47a;min-height:1.2em}
+.under-prev:empty{display:none}
 /* ===== Tweede kluis (30th Celebration) ===== */
 section.vault2[hidden]{display:none !important}
 html body main section.vault2 .godpack{display:none !important}
@@ -578,7 +586,10 @@ body.present .list{max-height:none}
     <span class="price-in">€ <input id="v2Price" inputmode="decimal" aria-label="Waarde per pack in de 30th Celebration-kluis"></span>
   </div>
   <h4>Tekst onder de strook (OBS)</h4>
+  <div class="emo-row"><span class="emo-l">Emoji ervoor</span><div class="emo-btns" id="emoPre"><button type="button" class="emo" data-emo="" title="Geen">∅</button><button type="button" class="emo" data-emo="🎁" title="🎁">🎁</button><button type="button" class="emo" data-emo="❤️" title="❤️">❤️</button><button type="button" class="emo" data-emo="🔥" title="🔥">🔥</button><button type="button" class="emo" data-emo="🎉" title="🎉">🎉</button><button type="button" class="emo" data-emo="⚡" title="⚡">⚡</button><button type="button" class="emo" data-emo="💎" title="💎">💎</button><button type="button" class="emo" data-emo="👑" title="👑">👑</button><button type="button" class="emo" data-emo="🃏" title="🃏">🃏</button><button type="button" class="emo" data-emo="⭐" title="⭐">⭐</button><button type="button" class="emo" data-emo="🚀" title="🚀">🚀</button><button type="button" class="emo" data-emo="💰" title="💰">💰</button><button type="button" class="emo" data-emo="📦" title="📦">📦</button><button type="button" class="emo" data-emo="🏆" title="🏆">🏆</button><button type="button" class="emo" data-emo="👀" title="👀">👀</button><button type="button" class="emo" data-emo="✨" title="✨">✨</button></div></div>
   <div class="label-set"><input id="underText" aria-label="Tekst onder de strook" placeholder="Leeg laten = geen balkje" style="width:100%;background:#17140f;border:1px solid #3d3322;color:#f4efe4;border-radius:8px;padding:.55rem .7rem;font:inherit"></div>
+  <div class="emo-row"><span class="emo-l">Emoji erachter</span><div class="emo-btns" id="emoPost"><button type="button" class="emo" data-emo="" title="Geen">∅</button><button type="button" class="emo" data-emo="🎁" title="🎁">🎁</button><button type="button" class="emo" data-emo="❤️" title="❤️">❤️</button><button type="button" class="emo" data-emo="🔥" title="🔥">🔥</button><button type="button" class="emo" data-emo="🎉" title="🎉">🎉</button><button type="button" class="emo" data-emo="⚡" title="⚡">⚡</button><button type="button" class="emo" data-emo="💎" title="💎">💎</button><button type="button" class="emo" data-emo="👑" title="👑">👑</button><button type="button" class="emo" data-emo="🃏" title="🃏">🃏</button><button type="button" class="emo" data-emo="⭐" title="⭐">⭐</button><button type="button" class="emo" data-emo="🚀" title="🚀">🚀</button><button type="button" class="emo" data-emo="💰" title="💰">💰</button><button type="button" class="emo" data-emo="📦" title="📦">📦</button><button type="button" class="emo" data-emo="🏆" title="🏆">🏆</button><button type="button" class="emo" data-emo="👀" title="👀">👀</button><button type="button" class="emo" data-emo="✨" title="✨">✨</button></div></div>
+  <div class="under-prev" id="underPrev" aria-live="polite"></div>
   <h4>Verwijderde klanten</h4>
   <ul class="list removed-list" id="removedList" aria-label="Verwijderde klanten"></ul>
   <h4>Labels</h4>
@@ -1100,6 +1111,10 @@ body.present .list{max-height:none}
     if ($("v2On")) $("v2On").checked = on;
     if ($("v2Packs") && document.activeElement !== $("v2Packs")) $("v2Packs").value = v.packs;
     if ($("underText") && document.activeElement !== $("underText")) $("underText").value = state.underText || "";
+    [["emoPre","underPre"],["emoPost","underPost"]].forEach(([box, key]) => {
+      if (!$(box)) return; $(box).querySelectorAll(".emo").forEach(b => b.classList.toggle("on", b.dataset.emo === (state[key] || "")));
+    });
+    if ($("underPrev")) $("underPrev").textContent = state.underText ? [state.underPre, state.underText, state.underPost].filter(Boolean).join(" ") : "";
     if ($("v2Price") && document.activeElement !== $("v2Price")) $("v2Price").value = Number(v.price||0).toFixed(2).replace(".", ",");
   }
   $("v2_packPlus").addEventListener("click", () => update(() => { state.v2.packs = (Number(state.v2.packs)||0) + 1; }));
@@ -1108,8 +1123,13 @@ body.present .list{max-height:none}
   $("v2On").addEventListener("change", e => update(() => { state.v2.on = e.target.checked; }));
   $("v2Packs").addEventListener("change", e => update(() => { state.v2.packs = Math.max(0, parseInt(e.target.value, 10) || 0); }));
   $("v2Price").addEventListener("change", e => update(() => { state.v2.price = parseEuro(e.target.value); }));
-  if (state.underText === undefined) state.underText = "\ud83c\udf81 150K LIKES = GIVEAWAY 30TH PACK \u2764\ufe0f";
+  if (state.underText === undefined){ state.underText = "150K LIKES = GIVEAWAY 30TH PACK"; state.underPre = "\ud83c\udf81"; state.underPost = "\u2764\ufe0f"; }
   $("underText").addEventListener("change", e => update(() => { state.underText = e.target.value.trim(); }));
+  // emoji ervoor en erachter: aanklikken, nog een keer klikken (of op het lege vakje) = weg
+  [["emoPre","underPre"],["emoPost","underPost"]].forEach(([box, key]) => {
+    $(box).addEventListener("click", e => { const b = e.target.closest(".emo"); if (!b) return;
+      update(() => { state[key] = (state[key] === b.dataset.emo) ? "" : b.dataset.emo; }); });
+  });
   // Toetsen in presentatiemodus: ] = pack erbij, [ = pack eraf (30th-kluis)
   document.addEventListener("keydown", e => {
     if (e.target.tagName === "INPUT" || !state.v2.on) return;
