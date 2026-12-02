@@ -721,7 +721,7 @@ if (printMethod.value === "windows") loadWin();
 
 <h2>OBS-strook</h2>
 <p>Een smalle strook met de kluis, wie er aan de beurt is en de God Pack-kaarten, met doorzichtige achtergrond. Voeg in OBS een <b>Browserbron</b> toe met:</p>
-<p><code>http://localhost:${PORT}/strook</code> &nbsp; breedte <b>1080</b>, hoogte <b>130</b></p>
+<p><code>http://localhost:${PORT}/strook</code> &nbsp; breedte <b>1080</b>, hoogte <b>190</b></p>
 <p><a href="/strook?test=godpack" target="_blank" style="color:#f6d47a">Strook bekijken (met God Pack-test)</a></p>
 
 <h2>Updates</h2>
