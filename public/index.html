@@ -531,10 +531,12 @@ body.present .list{max-height:none}
     <div class="set-head"><strong id="storyTitle">Story voor de volgende stream</strong><button class="icon-btn" id="storyClose" aria-label="Sluiten">✕</button></div>
     <div class="story-grid">
       <div class="story-form">
+        <div id="storyVaultWrap"><label for="storyVault">Welke kluis</label>
+        <select id="storyVault"><option value="ah">Ascended Heroes kluis</option><option value="30th">30th Celebration kluis</option></select></div>
         <label for="storyDay">Wanneer</label>
-        <select id="storyDay"><option>Vandaag</option><option>Vanavond</option><option>Morgen</option><option>Maandag</option><option>Dinsdag</option><option>Woensdag</option><option>Donderdag</option><option>Vrijdag</option><option>Zaterdag</option><option>Zondag</option></select>
-        <label for="storyTime">Hoe laat</label>
-        <input id="storyTime" type="time" value="14:00">
+        <select id="storyDay"><option value="Nu live">🔴 Nu live!</option><option>Vandaag</option><option>Vanavond</option><option>Morgen</option><option>Maandag</option><option>Dinsdag</option><option>Woensdag</option><option>Donderdag</option><option>Vrijdag</option><option>Zaterdag</option><option>Zondag</option></select>
+        <div id="storyTimeWrap"><label for="storyTime">Hoe laat</label>
+        <input id="storyTime" type="time" value="14:00"></div>
         <label for="storyValue">Tussenstand kluis</label>
         <input id="storyValue" inputmode="decimal">
         <label for="storyPacks">Aantal packs</label>
@@ -1287,9 +1289,17 @@ body.present .list{max-height:none}
     }
     // kop
     const l1 = eOut(seg(t, 3.0, 3.5)), l2 = eOut(seg(t, 3.25, 3.75));
-    const head1 = o.day + " om " + o.time, head2 = "zijn we weer live!";
+    const nowLive = o.day === "Nu live";
+    const head1 = nowLive ? "We zijn nu LIVE!" : o.day + " om " + o.time, head2 = nowLive ? "Kom snel kijken!" : "zijn we weer live!";
     ctx.fillStyle = "#f4efe4";
-    ctx.save(); ctx.globalAlpha = l1; fitText(ctx, head1, 960, 86, "700", D); ctx.fillText(head1, W/2 + (1 - l1) * 40, 535); ctx.restore();
+    ctx.save(); ctx.globalAlpha = l1; fitText(ctx, head1, 960, 86, "700", D);
+    if (nowLive){
+      // rood "live"-bolletje dat knippert voor de kop
+      const tw = ctx.measureText(head1).width, bx = W/2 + (1 - l1) * 40 - tw/2 - 46, pulse = 0.55 + 0.45 * Math.abs(Math.sin(t * 3));
+      ctx.save(); ctx.fillStyle = "#ff2d55"; ctx.shadowColor = "rgba(255,45,85," + pulse + ")"; ctx.shadowBlur = 30 * pulse;
+      ctx.beginPath(); ctx.arc(bx, 535 - 30, 18, 0, Math.PI*2); ctx.fill(); ctx.restore();
+    }
+    ctx.fillText(head1, W/2 + (1 - l1) * 40, 535); ctx.restore();
     ctx.save(); ctx.globalAlpha = l2; fitText(ctx, head2, 960, 86, "700", D); ctx.fillText(head2, W/2 + (1 - l2) * 40, 630); ctx.restore();
     // kluis valt in beeld
     const cnt = eOut(seg(t, 5.0, 7.4));
@@ -1326,10 +1336,10 @@ body.present .list{max-height:none}
     ctx.fillStyle = "#f6d47a"; ctx.shadowColor = "rgba(246,212,122,.45)"; ctx.shadowBlur = 40;
     fitText(ctx, fmt.format(shown), 960, 132, "700", D); ctx.fillText(fmt.format(shown), 0, 40); ctx.restore();
     ctx.save(); ctx.globalAlpha = eOut(seg(t, 6.6, 7.1)); ctx.fillStyle = "#f4efe4"; ctx.font = "600 38px " + B;
-    ctx.fillText(Math.round(o.packs * (cnt < 1 ? 0.5 + 0.5 * cnt : 1)) + " packs " + theme().set, W/2, 1505); ctx.restore();
+    ctx.fillText(Math.round(o.packs * (cnt < 1 ? 0.5 + 0.5 * cnt : 1)) + " packs " + (THEMES[o.vault] || theme()).set, W/2, 1505); ctx.restore();
     // Mews vliegen in
     const gpc = (im.gp || []).filter(Boolean);
-    if (state.theme === "ah" && gpc.length === 5){
+    if (o.vault === "ah" && gpc.length === 5){
       const h = 165, y0 = 1545, cxm = W/2 - 190;
       [[-16,-120,0.86,10],[-8,-60,0.93,3],[16,120,0.86,10],[8,60,0.93,3],[0,0,1,0]].forEach((c, j) => {
         const i = [0,1,4,3,2][j];
@@ -1345,7 +1355,7 @@ body.present .list{max-height:none}
       ctx.save(); ctx.globalAlpha = pa; ctx.textAlign = "left"; ctx.fillStyle = "#f6d47a"; ctx.font = "800 46px " + D; ctx.fillText("GOD PACK", W/2 + (1 - pa) * 30, 1610);
       ctx.fillStyle = "#f4efe4"; ctx.font = "700 34px " + D; ctx.fillText("Pull hem en win", W/2 + (1 - pa) * 30, 1652); ctx.fillText("de kluis!", W/2 + (1 - pa) * 30, 1690); ctx.restore();
     }
-    const mews = state.theme === "ah" ? [] : im.mews.filter(Boolean);
+    const mews = o.vault === "ah" ? [] : im.mews.filter(Boolean).slice(0, 3);
     if (mews.length === 3){
       const h = 150, w = h*0.7, y0 = 1545, cxm = W/2 - 175;
       [[-9,-60,"255,70,70",7.7],[0,0,"70,220,110",8.0],[9,60,"70,120,255",8.3]].forEach((c, i) => {
@@ -1366,7 +1376,8 @@ body.present .list{max-height:none}
   function storyOpts(){
     return { day: $("storyDay").value, time: $("storyTime").value || "14:00",
       value: parseFloat(String($("storyValue").value).replace(/\./g, "").replace(",", ".")) || 0,
-      packs: parseInt($("storyPacks").value, 10) || 0 };
+      packs: parseInt($("storyPacks").value, 10) || 0,
+      vault: (state.v2 && state.v2.on && $("storyVault").value === "30th") ? "30th" : (state.theme || "ah") };
   }
   let storyAnim = null;
   async function drawStory(t){
@@ -1409,17 +1420,27 @@ body.present .list{max-height:none}
       storyAnim = requestAnimationFrame(step);
     });
   }
+  function fillStoryVault(){
+    const two = !!(state.v2 && state.v2.on);
+    $("storyVaultWrap").hidden = !two;
+    const v30 = two && $("storyVault").value === "30th";
+    const packs = v30 ? (Number(state.v2.packs) || 0) : state.packs, price = v30 ? (Number(state.v2.price) || 0) : state.price;
+    $("storyValue").value = (Math.round(packs * price * 100) / 100).toFixed(2).replace(".", ",");
+    $("storyPacks").value = packs;
+  }
   function openStory(){
-    $("storyValue").value = (Math.round(state.packs * state.price * 100) / 100).toFixed(2).replace(".", ",");
-    $("storyPacks").value = state.packs;
+    fillStoryVault(); setTimeout(() => { $("storyTimeWrap").hidden = $("storyDay").value === "Nu live"; }, 0);
     if (state.storyDay) $("storyDay").value = state.storyDay;
     if (state.storyTime) $("storyTime").value = state.storyTime;
     $("story").hidden = false; drawStory();
   }
   $("storyBtn").onclick = openStory;
+  $("storyVault").addEventListener("change", () => { fillStoryVault(); drawStory(); });
   $("storyClose").onclick = () => $("story").hidden = true;
   $("story").addEventListener("click", e => { if (e.target === $("story")) $("story").hidden = true; });
-  ["storyDay","storyTime","storyValue","storyPacks"].forEach(id => $(id).addEventListener("input", () => { state.storyDay = $("storyDay").value; state.storyTime = $("storyTime").value; save(); cancelAnimationFrame(storyAnim); drawStory(); }));
+  const syncTime = () => { $("storyTimeWrap").hidden = $("storyDay").value === "Nu live"; };
+  $("storyDay").addEventListener("change", syncTime);
+  ["storyDay","storyTime","storyValue","storyPacks"].forEach(id => $(id).addEventListener("input", () => { syncTime(); state.storyDay = $("storyDay").value; state.storyTime = $("storyTime").value; save(); cancelAnimationFrame(storyAnim); drawStory(); }));
   $("storyPlay").onclick = () => playStory(false);
   $("storyVideo").onclick = async () => {
     const btns = ["storyVideo","storyPlay","storyDownload"].map($); btns.forEach(b => b.disabled = true);

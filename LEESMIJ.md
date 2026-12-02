@@ -88,6 +88,8 @@ Bij **Aantal packs** en **Waarde per pack** kun je de stand daarna altijd nog pr
 
 ## Twee kluizen: Ascended Heroes en 30th Celebration
 
+- **Story:** in het 📸 Story-venster kies je bij *Welke kluis* voor Ascended Heroes of 30th Celebration; bedrag, packs en kaarten passen zich aan. Bij *Wanneer* staat ook **🔴 Nu live!**: dan wordt de kop "We zijn nu LIVE! Kom snel kijken!" met een knipperend rood bolletje.
+
 Naast de Ascended Heroes-kluis staat nu een tweede kluis: **30th Celebration** (met de RGB Mews). Elke kluis heeft een eigen stand.
 - Packs en prijs per pack van de 30th-kluis stel je in bij **⚙︎ Instellingen → Tweede kluis: 30th Celebration**. Daar zet je hem ook aan of uit.
 - **+ / −** onder de kluis tellen per kluis. In presentatiemodus: toetsen **+ / −** voor Ascended Heroes en **] / [** voor 30th Celebration.
