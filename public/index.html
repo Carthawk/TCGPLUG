@@ -586,6 +586,10 @@ body.present .list{max-height:none}
     <span class="price-in">€ <input id="v2Price" inputmode="decimal" aria-label="Waarde per pack in de 30th Celebration-kluis"></span>
   </div>
   <h4>Tekst onder de strook (OBS)</h4>
+  <div class="label-set price-set">
+    <label for="likeGoal">Like-doel (0 = geen teller)</label>
+    <span class="price-in">❤️ <input id="likeGoal" inputmode="numeric" aria-label="Like-doel" style="width:7em"></span>
+  </div>
   <div class="emo-row"><span class="emo-l">Emoji ervoor</span><div class="emo-btns" id="emoPre"><button type="button" class="emo" data-emo="" title="Geen">∅</button><button type="button" class="emo" data-emo="🎁" title="🎁">🎁</button><button type="button" class="emo" data-emo="❤️" title="❤️">❤️</button><button type="button" class="emo" data-emo="🔥" title="🔥">🔥</button><button type="button" class="emo" data-emo="🎉" title="🎉">🎉</button><button type="button" class="emo" data-emo="⚡" title="⚡">⚡</button><button type="button" class="emo" data-emo="💎" title="💎">💎</button><button type="button" class="emo" data-emo="👑" title="👑">👑</button><button type="button" class="emo" data-emo="🃏" title="🃏">🃏</button><button type="button" class="emo" data-emo="⭐" title="⭐">⭐</button><button type="button" class="emo" data-emo="🚀" title="🚀">🚀</button><button type="button" class="emo" data-emo="💰" title="💰">💰</button><button type="button" class="emo" data-emo="📦" title="📦">📦</button><button type="button" class="emo" data-emo="🏆" title="🏆">🏆</button><button type="button" class="emo" data-emo="👀" title="👀">👀</button><button type="button" class="emo" data-emo="✨" title="✨">✨</button></div></div>
   <div class="label-set"><input id="underText" aria-label="Tekst onder de strook" placeholder="Leeg laten = geen balkje" style="width:100%;background:#17140f;border:1px solid #3d3322;color:#f4efe4;border-radius:8px;padding:.55rem .7rem;font:inherit"></div>
   <div class="emo-row"><span class="emo-l">Emoji erachter</span><div class="emo-btns" id="emoPost"><button type="button" class="emo" data-emo="" title="Geen">∅</button><button type="button" class="emo" data-emo="🎁" title="🎁">🎁</button><button type="button" class="emo" data-emo="❤️" title="❤️">❤️</button><button type="button" class="emo" data-emo="🔥" title="🔥">🔥</button><button type="button" class="emo" data-emo="🎉" title="🎉">🎉</button><button type="button" class="emo" data-emo="⚡" title="⚡">⚡</button><button type="button" class="emo" data-emo="💎" title="💎">💎</button><button type="button" class="emo" data-emo="👑" title="👑">👑</button><button type="button" class="emo" data-emo="🃏" title="🃏">🃏</button><button type="button" class="emo" data-emo="⭐" title="⭐">⭐</button><button type="button" class="emo" data-emo="🚀" title="🚀">🚀</button><button type="button" class="emo" data-emo="💰" title="💰">💰</button><button type="button" class="emo" data-emo="📦" title="📦">📦</button><button type="button" class="emo" data-emo="🏆" title="🏆">🏆</button><button type="button" class="emo" data-emo="👀" title="👀">👀</button><button type="button" class="emo" data-emo="✨" title="✨">✨</button></div></div>
@@ -1086,6 +1090,8 @@ body.present .list{max-height:none}
   const safe2 = sec2.querySelector(".safe"), wheel2 = sec2.querySelector(".v-wheel"), ring2 = $("v2_vRing");
   let shown2 = null;
   function renderV2(){
+    // eenmalig: like-teller aanzetten en "150K LIKES =" uit de oude tekst halen (staat nu in de teller)
+    if (state.likeGoal === undefined){ state.likeGoal = 150000; if (state.underText !== undefined) state.underText = String(state.underText || "").replace(/^\s*150K\s*LIKES\s*=\s*/i, ""); setTimeout(save, 0); }
     const v = state.v2, on = !!v.on;
     document.body.classList.toggle("two-vaults", on);
     sec2.hidden = !on; q2.hidden = !on;
@@ -1114,7 +1120,8 @@ body.present .list{max-height:none}
     [["emoPre","underPre"],["emoPost","underPost"]].forEach(([box, key]) => {
       if (!$(box)) return; $(box).querySelectorAll(".emo").forEach(b => b.classList.toggle("on", b.dataset.emo === (state[key] || "")));
     });
-    if ($("underPrev")) $("underPrev").textContent = state.underText ? [state.underPre, state.underText, state.underPost].filter(Boolean).join(" ") : "";
+    if ($("likeGoal") && document.activeElement !== $("likeGoal")) $("likeGoal").value = state.likeGoal || 0;
+    if ($("underPrev")) $("underPrev").textContent = (state.underText || state.likeGoal) ? [state.underPre, state.likeGoal ? "\u2764\ufe0f 0 / " + Number(state.likeGoal).toLocaleString("nl-NL") + " \u25ac\u25ac\u25ac" : "", state.underText, state.underPost].filter(Boolean).join(" ") : "";
     if ($("v2Price") && document.activeElement !== $("v2Price")) $("v2Price").value = Number(v.price||0).toFixed(2).replace(".", ",");
   }
   $("v2_packPlus").addEventListener("click", () => update(() => { state.v2.packs = (Number(state.v2.packs)||0) + 1; }));
@@ -1123,7 +1130,8 @@ body.present .list{max-height:none}
   $("v2On").addEventListener("change", e => update(() => { state.v2.on = e.target.checked; }));
   $("v2Packs").addEventListener("change", e => update(() => { state.v2.packs = Math.max(0, parseInt(e.target.value, 10) || 0); }));
   $("v2Price").addEventListener("change", e => update(() => { state.v2.price = parseEuro(e.target.value); }));
-  if (state.underText === undefined){ state.underText = "150K LIKES = GIVEAWAY 30TH PACK"; state.underPre = "\ud83c\udf81"; state.underPost = "\u2764\ufe0f"; }
+  if (state.underText === undefined){ state.underText = "GIVEAWAY 30TH PACK"; state.underPre = "\ud83c\udf81"; state.underPost = "\u2764\ufe0f"; }
+  $("likeGoal").addEventListener("change", e => update(() => { state.likeGoal = Math.max(0, parseInt(String(e.target.value).replace(/[^0-9]/g, ""), 10) || 0); }));
   $("underText").addEventListener("change", e => update(() => { state.underText = e.target.value.trim(); }));
   // emoji ervoor en erachter: aanklikken, nog een keer klikken (of op het lege vakje) = weg
   [["emoPre","underPre"],["emoPost","underPost"]].forEach(([box, key]) => {
@@ -1571,6 +1579,11 @@ body.present .list{max-height:none}
       if (j && j.state){
         const keep = {}; PER_WINDOW.forEach(k => keep[k] = state[k]);
         state = Object.assign(state, j.state, keep);
+        if (j.state.likeGoal === undefined){
+          state.likeGoal = 150000;
+          if (j.state.underText !== undefined) state.underText = String(j.state.underText || "").replace(/^\s*150K\s*LIKES\s*=\s*/i, "");
+          render(); save();
+        }
         try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(err){}
         render();
       } else save();

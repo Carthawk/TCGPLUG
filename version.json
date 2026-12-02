@@ -1,11 +1,11 @@
 {
-  "version": "1.2.2",
-  "notes": "Instelbare tekst onder de strook met aanklikbare emoji ervoor en erachter, licht bewegend",
+  "version": "1.2.3",
+  "notes": "Live like-teller in het balkje onder de strook (instelbaar like-doel, confetti bij het halen)",
   "files": {
-    "server.js": "c2c02b00e74dcec55d82f88f4ab1694664f7286942dbae251507a2232c37d17d",
-    "public/index.html": "b520203f7c95ffadeb41fda00c12a5b7b07fb1afad99f873b801607b528e7388",
-    "public/strook.html": "facb0702e2f46901545ee908be4219f86d4a2aebd54eb3663dfd9097ba1ecb88",
+    "server.js": "247f88d29fd43d387bd1159a05c6342b07caf8ac5468ca1eeccfcd424e7d78d5",
+    "public/index.html": "d32dd9d111179b63d458139a3a743708d1782a53b05e3414632f44a13506cd6c",
+    "public/strook.html": "2eeae3734ebb274e75b7726c79e9fce4cac9197d71f57297c99c4353ac41e830",
     "package.json": "d323007699b506e6bdd1357957fd5e418d195e50a9c45f38b8fbe6038ef9670a",
-    "LEESMIJ.md": "137fa30ca3ae77357e635de6ccf92d8d8880f3f7a23c08ff2ee4cc1e7c40aa31"
+    "LEESMIJ.md": "38923230e9ff8dc302f6bf077b63158f37c03bc71d6fa21e1d39a77180fe7f48"
   }
 }

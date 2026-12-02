@@ -282,6 +282,12 @@ async function startLive() {
   for (const ev of [WebcastEvent.CHAT, WebcastEvent.MEMBER, WebcastEvent.LIKE, WebcastEvent.GIFT, WebcastEvent.SOCIAL, WebcastEvent.FOLLOW, WebcastEvent.SHARE]) {
     if (ev) live.on(ev, d => remember(d.user));
   }
+  // Totaal aantal likes van de live doorgeven aan de strook (hooguit 2x per seconde)
+  if (WebcastEvent.LIKE) live.on(WebcastEvent.LIKE, d => {
+    const tot = Number(d?.totalLikeCount ?? d?.totalLikes ?? 0);
+    if (tot > likeTotal) likeTotal = tot; else if (!tot) likeTotal += Number(d?.likeCount || 0);
+    if (!likeTimer) likeTimer = setTimeout(() => { likeTimer = null; broadcast("likes", { total: likeTotal }); }, 500);
+  });
   // Live-chat doorsturen naar het dashboard
   live.on(WebcastEvent.CHAT, d => {
     const text = String(d?.comment ?? d?.content ?? "").trim();
@@ -314,6 +320,7 @@ async function startLive() {
 // ---------- Labels printen via DYMO Connect ----------
 // DYMO Connect draait een printservice op deze computer (dezelfde die kassasystemen gebruiken).
 // Het programma stuurt het label daar rechtstreeks naartoe: geen printvenster, geen Windows-printer nodig.
+let likeTotal = 0, likeTimer = null;
 let dymoPort = null;
 function dymoRequest(port, pathname, method = "GET", form = null) {
   return new Promise((resolve, reject) => {
@@ -537,7 +544,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/events") {
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" });
       const kijker = url.searchParams.has("kijk");
-      clients.add(res); if (kijker) kijkers.add(res); send(res, "status", status); send(res, "versie", { v: VERSION });
+      clients.add(res); if (kijker) kijkers.add(res); send(res, "status", status); send(res, "versie", { v: VERSION }); send(res, "likes", { total: likeTotal });
       if (!kijker){ send(res, "chatstatus", chatState); send(res, "chatlog", chatLog); send(res, "labels", labelStatus()); while (pending.length) send(res, "order", pending.shift()); }
       const ping = setInterval(() => res.write(": ping\n\n"), 25000);
       req.on("close", () => { clearInterval(ping); clients.delete(res); kijkers.delete(res); });
