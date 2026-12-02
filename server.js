@@ -284,9 +284,11 @@ async function startLive() {
   }
   // Totaal aantal likes van de live doorgeven aan de strook (hooguit 2x per seconde)
   if (WebcastEvent.LIKE) live.on(WebcastEvent.LIKE, d => {
-    const tot = Number(d?.totalLikeCount ?? d?.totalLikes ?? 0);
-    if (!likeSeen){ likeSeen = true; log(`\u2764\ufe0f Eerste like ontvangen (totaal volgens TikTok: ${tot})`); }
-    setLikes(tot > 0 ? tot : likeTotal + Number(d?.likeCount || 0));
+    // Nieuwere TikTok-berichten: "total" (totaal van de live) en "count"; oudere: "totalLikeCount" en "likeCount"
+    const tot = Number(d?.total || d?.totalLikeCount || d?.totalLikes || 0);
+    const cnt = Number(d?.count || d?.likeCount || 0);
+    if (!likeSeen){ likeSeen = true; log(`\u2764\ufe0f Eerste like ontvangen (totaal volgens TikTok: ${tot.toLocaleString("nl-NL")})`); }
+    setLikes(tot > 0 ? tot : likeTotal + cnt);
   });
   // Live-chat doorsturen naar het dashboard
   live.on(WebcastEvent.CHAT, d => {
