@@ -158,16 +158,23 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#f4efe4;width:1080px;tr
     let text, pre, post;
     if (st.underText === undefined){ text = "GIVEAWAY 30TH PACK"; pre = "\ud83c\udf81"; post = "\u2764\ufe0f"; }
     else { text = String(st.underText || "").trim(); pre = st.underPre || ""; post = st.underPost || ""; }
-    const goal = st.likeGoal === undefined ? 150000 : (Number(st.likeGoal) || 0);
+    let goal = st.likeGoal === undefined ? 150000 : (Number(st.likeGoal) || 0);
     const box = $("under");
     box.hidden = !text && !goal; if (box.hidden) return;
-    const key = [text, pre, post].join("|");
-    if (key !== lastKey){ lastKey = key; fillText($("underTx"), text); $("uPre").textContent = pre; $("uPost").textContent = post; }
+    // "350K LIKES =" in de eigen tekst niet dubbel tonen naast de teller
+    const likeRe = /^\s*[\d.,]+\s*K?\s*LIKES?\s*=?\s*/i;
+    const ownLikes = likeRe.test(text);
+    // staat er een doel in de tekst (bijv. "350K LIKES ="), dan telt dat doel
+    if (ownLikes && goal){ const m = text.match(/^\s*([\d.,]+)\s*(K?)/i); const n = parseFloat(m[1].replace(/\./g, "").replace(",", ".")) * (m[2] ? 1000 : 1); if (n > 0) goal = Math.round(n); }
+    const shownText = goal && likeTot > 0 ? text.replace(likeRe, "") : text;
+    const key = [shownText, pre, post].join("|");
+    if (key !== lastKey){ lastKey = key; fillText($("underTx"), shownText); $("uPre").textContent = pre; $("uPost").textContent = post; }
     $("lk").hidden = !goal;
     if (goal){
       const reached = likeTot >= goal;
       // nog geen aantal binnen van TikTok: dan geen "0" tonen, alleen het doel
-      $("lkNum").innerHTML = reached ? "<b>\u2764\ufe0f</b> " + shortK(goal) + " LIKES BEHAALD!" : (likeTot > 0 ? "<b>\u2764\ufe0f</b> " + nf.format(likeTot) + " / " + nf.format(goal) : "<b>\u2764\ufe0f</b> " + shortK(goal) + " LIKES =");
+      $("lkNum").innerHTML = reached ? "<b>\u2764\ufe0f</b> " + shortK(goal) + " LIKES BEHAALD!" : (likeTot > 0 ? "<b>\u2764\ufe0f</b> " + nf.format(likeTot) + " / " + nf.format(goal) : (ownLikes ? "" : "<b>\u2764\ufe0f</b> " + shortK(goal) + " LIKES ="));
+      $("lk").hidden = !$("lkNum").innerHTML;
       $("lkBar").parentElement.style.display = likeTot > 0 || reached ? "" : "none";
       $("lkBar").style.width = Math.min(100, likeTot / goal * 100).toFixed(1) + "%";
       box.classList.toggle("won", reached);

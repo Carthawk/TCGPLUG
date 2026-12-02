@@ -1,10 +1,10 @@
 {
-  "version": "1.2.4",
-  "notes": "Like-teller haalt het aantal likes nu ook uit de kamerinformatie van TikTok (bij verbinden en elke minuut); geen 0 meer als het aantal nog onbekend is",
+  "version": "1.2.5",
+  "notes": "Like-teller: geen dubbele tekst meer, doel uit de tekst (bijv. 350K) telt; extra melding in het zwarte venster",
   "files": {
-    "server.js": "fa768d8d7bccde7cd06dc53af51069102e67af3b0b6d4f4e6bdde65dc5a4e396",
+    "server.js": "2245eb08c8661c69a21f249a2396ca3bf209b8a043c8f7487091429afb197c9e",
     "public/index.html": "d32dd9d111179b63d458139a3a743708d1782a53b05e3414632f44a13506cd6c",
-    "public/strook.html": "7737c0fef06ba321e46e854bae5e73eccd7c7000129663da4c343762415d7456",
+    "public/strook.html": "9cbce1680b20ef68a0d92f4cee3237f5323317b57f77b3fa1f62983221e212eb",
     "package.json": "d323007699b506e6bdd1357957fd5e418d195e50a9c45f38b8fbe6038ef9670a",
     "LEESMIJ.md": "38923230e9ff8dc302f6bf077b63158f37c03bc71d6fa21e1d39a77180fe7f48"
   }

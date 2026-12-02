@@ -314,14 +314,14 @@ async function startLive() {
   });
   live.on(ControlEvent.DISCONNECTED, () => { setChatState(false, "live-chat verbroken, opnieuw verbinden…"); log("Live-chat verbroken, opnieuw proberen over 60 s"); liveRetry = setTimeout(startLive, 60000); });
   try { await live.connect(); setChatState(true, "@" + config.tiktokUsername + " live"); log(`Live-chat van @${config.tiktokUsername} verbonden`);
-    setLikes(findLikes(live.roomInfo)); pollRoomLikes(); clearInterval(likePoll); likePoll = setInterval(pollRoomLikes, 60000); }
+    setLikes(findLikes(live.roomInfo)); pollRoomLikes(); likeSeen = false; clearInterval(likePoll); likePoll = setInterval(pollRoomLikes, 60000); }
   catch (e) { setChatState(false, "nog niet live – opnieuw proberen…"); log("Live-chat nog niet live of niet bereikbaar, opnieuw over 60 s:", e.message || e); liveRetry = setTimeout(startLive, 60000); }
 }
 
 // ---------- Labels printen via DYMO Connect ----------
 // DYMO Connect draait een printservice op deze computer (dezelfde die kassasystemen gebruiken).
 // Het programma stuurt het label daar rechtstreeks naartoe: geen printvenster, geen Windows-printer nodig.
-let likeTotal = 0, likeTimer = null, likeSeen = false, likePoll = null;
+let likeTotal = 0, likeTimer = null, likeSeen = false, likePoll = null, likeInfoLogged = false;
 function setLikes(n){
   n = Number(n) || 0;
   if (n <= likeTotal) return;
@@ -343,6 +343,7 @@ async function pollRoomLikes(){
     if (!live || typeof live.fetchRoomInfo !== "function") return;
     const info = await live.fetchRoomInfo();
     const n = findLikes(info);
+    if (!n && !likeInfoLogged){ likeInfoLogged = true; log("\u2764\ufe0f Geen like-aantal in de kamerinfo van TikTok gevonden; de teller loopt via de like-berichten."); }
     if (n > 0){ const was = likeTotal; setLikes(n); if (n > was) log(`\u2764\ufe0f Likes van de live: ${n.toLocaleString("nl-NL")}`); }
   } catch (e) { /* stil: likes komen dan via de like-berichten */ }
 }
