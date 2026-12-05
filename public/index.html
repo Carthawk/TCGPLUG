@@ -196,6 +196,8 @@ body.present .cracked-hint{display:none}
 @keyframes simpress{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px var(--live),0 0 24px var(--live);transform:scale(.94)}}
 #toast:not(.on){visibility:hidden;transition:transform .4s,visibility 0s .4s}
 #shopStatus[hidden],#chatBtn[hidden]{display:none}
+.extra-msg{margin:.35rem 0 0;min-height:1.1em;font-size:.85rem;font-weight:700;color:#46d6c8}
+.extra-msg:empty{display:none}
 .emo-row{display:flex;flex-direction:column;gap:.3rem;margin:.5rem 0}
 .emo-l{font-size:.82rem;color:var(--muted,#b5a88e)}
 .emo-btns{display:flex;flex-wrap:wrap;gap:.3rem}
@@ -480,7 +482,9 @@ body.present .list{max-height:none}
     <div class="row edit-only">
       <button class="btn" id="nextBtn">Volgende klant</button>
       <button class="btn ghost" id="doneBtn">Klant klaar</button>
+      <button class="btn ghost" id="extraLbl" title="Print nog een sticker (toets P)">🏷️ Extra sticker</button>
     </div>
+    <p class="extra-msg" id="extraMsg" aria-live="polite"></p>
 
     <div class="queue-head">
       <h3>Volgende klanten</h3>
@@ -837,7 +841,7 @@ body.present .list{max-height:none}
   function printLabel(c, isTest){
     if (!c) return;
     const no = isTest ? 0 : (state.label.no = (state.label.no || 0) + 1);
-    if (!isTest){ state.label.last = {name:c.name, product:c.product, no}; save(); }
+    if (!isTest){ state.label.last = {name:c.name, product:c.product, no, postcode:c.postcode || ""}; save(); }
     sendLabel(c, no || "test");
   }
   function printViaBrowser(c, no){
@@ -848,7 +852,18 @@ body.present .list{max-height:none}
     f.srcdoc = labelHTML(c, no);
     document.body.appendChild(f);
   }
-  function printAgain(){ const L = state.label.last; if (!L) return; sendLabel({name:L.name, product:L.product}, L.no); }
+  function printAgain(){ const L = state.label.last; if (!L) return; sendLabel({name:L.name, product:L.product, postcode:L.postcode || ""}, L.no); }
+  // Extra sticker: de laatst geprinte sticker nog een keer (zelfde klant, zelfde volgnummer), bijv. voor een tweede zakje
+  function extraSticker(){
+    const L = state.label.last;
+    const who = L ? {name:L.name, product:L.product, postcode:L.postcode || ""} : null, no = L ? L.no : null;
+    const msg = $("extraMsg");
+    clearTimeout(extraSticker.t);
+    if (!who){ msg.textContent = "Nog geen sticker om opnieuw te printen."; extraSticker.t = setTimeout(() => msg.textContent = "", 3000); return; }
+    sendLabel(who, no);
+    msg.textContent = "\ud83c\udff7\ufe0f Extra sticker geprint voor " + who.name;
+    extraSticker.t = setTimeout(() => msg.textContent = "", 3500);
+  }
   let simRunning = false;
   function finishCurrent(){ if (!simRunning && state.current && state.label.on) printLabel(state.current, false); }
   $("lblOn").addEventListener("change", e => update(()=> state.label.on = e.target.checked));
@@ -857,6 +872,7 @@ body.present .list{max-height:none}
   $("lblH").addEventListener("change", e => update(()=> state.label.h = parseInt(e.target.value,10) || 29));
   $("lblTest").onclick = () => printLabel(state.current || {name:"Sanne \u00b7 #1064", product:"2+1 Ascended Heroes kluis"}, true);
   $("lblAgain").onclick = printAgain;
+  $("extraLbl").onclick = extraSticker;
   const setOpen = open => { $("settings").hidden = !open; $("settingsBtn").setAttribute("aria-expanded", open); if (open) checkUpdate(); };
   // ===== Updates vanuit het dashboard (alleen via het programma) =====
   function checkUpdate(){
@@ -1017,6 +1033,7 @@ body.present .list{max-height:none}
   document.addEventListener("keydown", e => {
     if (e.target.tagName === "INPUT") return;
     if (e.key === "ArrowRight") $("nextBtn").click();
+    if (e.key === "p" || e.key === "P") extraSticker();
     if (e.key === "+") $("packPlus").click();
     if (e.key === "-") $("packMinus").click();
   });
@@ -1249,8 +1266,21 @@ body.present .list{max-height:none}
   const eBack = (x, k = 1.6) => { const c = k + 1; return 1 + c * Math.pow(x - 1, 3) + k * Math.pow(x - 1, 2); };
   function rng(seed){ let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
   let ringImg = null;
+  // De kluisfoto heeft een donkere achtergrond; voor de story knippen we de kluis netjes uit (deur, scharnieren en slot)
+  let vaultCut = null;
+  function cutVault(img){
+    const W = img.naturalWidth || img.width, H = img.naturalHeight || img.height, k = W / 1100, ky = H / 708;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const x = c.getContext("2d");
+    const rr = (l, t, r, b, rad) => { x.beginPath(); x.roundRect(l * k, t * ky, (r - l) * k, (b - t) * ky, rad * k); x.fill(); };
+    x.filter = "blur(" + (2 * k) + "px)"; x.fillStyle = "#000";
+    rr(82, 9, 1040, 665, 24); rr(33, 76, 114, 232, 16); rr(33, 418, 114, 578, 16); rr(1000, 206, 1054, 458, 8);
+    x.filter = "none"; x.globalCompositeOperation = "source-in"; x.drawImage(img, 0, 0, W, H);
+    return c;
+  }
   async function storyAssets(){
     const im = await storyImages();
+    if (im.vault && !vaultCut){ try { vaultCut = cutVault(im.vault); im.vault = vaultCut; } catch(e){} }
     if (!ringImg) ringImg = await loadImg(document.querySelector(".v-ring").src);
     im.ring = ringImg; return im;
   }
@@ -1312,7 +1342,8 @@ body.present .list{max-height:none}
       if (va > 0){
         ctx.save(); ctx.globalAlpha = va;
         ctx.translate(W/2, vy + vh); ctx.scale(1 + 0.035 * sq, 1 - 0.05 * sq); ctx.translate(-W/2, -(vy + vh));
-        ctx.save(); ctx.shadowColor = "rgba(0,0,0,.7)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 25; ctx.drawImage(im.vault, vx, vy, vw, vh); ctx.restore();
+        ctx.save(); ctx.shadowColor = "rgba(0,0,0,.75)"; ctx.shadowBlur = 60; ctx.shadowOffsetY = 30; ctx.drawImage(im.vault, vx, vy, vw, vh);
+        ctx.shadowColor = "rgba(246,212,122,.28)"; ctx.shadowBlur = 70; ctx.shadowOffsetY = 0; ctx.globalAlpha = .55; ctx.drawImage(im.vault, vx, vy, vw, vh); ctx.restore();
         if (im.ring){
           const rw = vw * 0.37108, rx = vx + vw * 0.20985 + rw/2, ry = vy + vh * 0.17495 + rw/2;
           const ang = (-540 * (1 - eOut(seg(t, 4.3, 7.4)))) * Math.PI / 180;

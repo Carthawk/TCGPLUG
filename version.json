@@ -1,11 +1,11 @@
 {
-  "version": "1.2.7",
-  "notes": "Story ook voor de 30th Celebration-kluis, en nieuwe keuze '🔴 Nu live!'",
+  "version": "1.2.9",
+  "notes": "Knop '🏷️ Extra sticker' (en toets P): print de laatste sticker nog een keer",
   "files": {
     "server.js": "695cce9996cb85bc538d223a1cea83115018e7fb92fe93a5e10d51f09f4ab0ab",
-    "public/index.html": "2f9b5eae5e601afb7cd65ca0cfedabd188538351464739617fe33a0abe7b9b50",
+    "public/index.html": "99190086626ee080a985a18dc545da543009f8e98b3d3356615cb6740a604967",
     "public/strook.html": "9cbce1680b20ef68a0d92f4cee3237f5323317b57f77b3fa1f62983221e212eb",
     "package.json": "d323007699b506e6bdd1357957fd5e418d195e50a9c45f38b8fbe6038ef9670a",
-    "LEESMIJ.md": "f914e139454ba91767f4b3a20b92336a00ecb5590fa14798e8dc04b7df565e70"
+    "LEESMIJ.md": "3e21def2b77ac9f090ddf307207fd15172571da56f34ce8c0ffb4a44d7b82158"
   }
 }

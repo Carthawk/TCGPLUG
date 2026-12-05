@@ -104,6 +104,10 @@ Het programma kan ook printen naar een labelprinter die géén Dymo is, rechtstr
 3. Kies de printer (bijv. de LW650) en de **labelmaat** (bijv. **89 × 28 mm**) en klik op **Printer opslaan**.
 4. Klik op **Opslaan en testlabel printen**. Staat de tekst niet mooi in het midden, verschuif hem dan met de velden *Label verschuiven* (in mm) en print opnieuw.
 
+## Extra sticker
+
+Nog een sticker nodig (bijv. voor een tweede zakje, of de eerste is mislukt)? Klik op **🏷️ Extra sticker** onder *Volgende klant*, of druk op de toets **P** (werkt ook in presentatiemodus). Dan wordt de **laatst geprinte sticker** nog een keer geprint: zelfde naam, product, postcode en volgnummer.
+
 ## Als een sticker niet print
 
 Reageert de printer even niet (bijvoorbeeld omdat de printservice van DYMO Connect vastloopt), dan raakt er geen sticker kwijt:
