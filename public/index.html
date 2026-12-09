@@ -614,6 +614,7 @@ body.present .list{max-height:none}
   <details class="acc" data-acc="strook">
   <summary><span class="acc-ic">📺</span><span class="acc-t">Strook in OBS</span><span class="acc-s" id="accSumStrook"></span></summary>
   <div class="acc-body">
+  <div class="label-set"><label class="switch"><input type="checkbox" id="xmasOn"> ❄️ Kerstsfeer (sneeuw in de strook)</label></div>
   <div class="label-set price-set">
     <label for="likeGoal">Like-doel (0 = geen teller)</label>
     <span class="price-in">❤️ <input id="likeGoal" inputmode="numeric" aria-label="Like-doel" style="width:7em"></span>
@@ -1177,13 +1178,14 @@ body.present .list{max-height:none}
     if ($("accSumAh")){
       $("accSumAh").textContent = state.packs + " packs \u00b7 " + fmt.format(Math.round(state.packs * state.price * 100) / 100);
       $("accSum30").textContent = state.v2.on ? (Number(state.v2.packs)||0) + " packs \u00b7 " + fmt.format(Math.round((Number(state.v2.packs)||0) * (Number(state.v2.price)||0) * 100) / 100) : "uit";
-      $("accSumStrook").textContent = state.likeGoal ? "\u2764\ufe0f doel " + Number(state.likeGoal).toLocaleString("nl-NL") : (state.underText ? "tekst aan" : "uit");
+      $("accSumStrook").textContent = ((state.xmas === undefined ? new Date() < new Date("2027-01-07T00:00:00") : state.xmas) ? "\u2744\ufe0f " : "") + (state.likeGoal ? "\u2764\ufe0f doel " + Number(state.likeGoal).toLocaleString("nl-NL") : (state.underText ? "tekst aan" : "uit"));
       $("accSumLbl").textContent = state.label && state.label.on ? "aan" : "uit";
       $("accSumRem").textContent = (state.removed || []).length ? String(state.removed.length) : "";
     }
     [["emoPre","underPre"],["emoPost","underPost"]].forEach(([box, key]) => {
       if (!$(box)) return; $(box).querySelectorAll(".emo").forEach(b => b.classList.toggle("on", b.dataset.emo === (state[key] || "")));
     });
+    if ($("xmasOn")) $("xmasOn").checked = state.xmas === undefined ? new Date() < new Date("2027-01-07T00:00:00") : !!state.xmas;
     if ($("likeGoal") && document.activeElement !== $("likeGoal")) $("likeGoal").value = state.likeGoal || 0;
     if ($("underPrev")) $("underPrev").textContent = (state.underText || state.likeGoal) ? [state.underPre, state.likeGoal ? "\u2764\ufe0f 0 / " + Number(state.likeGoal).toLocaleString("nl-NL") + " \u25ac\u25ac\u25ac" : "", state.underText, state.underPost].filter(Boolean).join(" ") : "";
     if ($("v2Price") && document.activeElement !== $("v2Price")) $("v2Price").value = Number(v.price||0).toFixed(2).replace(".", ",");
@@ -1195,6 +1197,7 @@ body.present .list{max-height:none}
   $("v2Packs").addEventListener("change", e => update(() => { state.v2.packs = Math.max(0, parseInt(e.target.value, 10) || 0); }));
   $("v2Price").addEventListener("change", e => update(() => { state.v2.price = parseEuro(e.target.value); }));
   if (state.underText === undefined){ state.underText = "GIVEAWAY 30TH PACK"; state.underPre = "\ud83c\udf81"; state.underPost = "\u2764\ufe0f"; }
+  $("xmasOn").addEventListener("change", e => update(() => { state.xmas = e.target.checked; }));
   $("likeGoal").addEventListener("change", e => update(() => { state.likeGoal = Math.max(0, parseInt(String(e.target.value).replace(/[^0-9]/g, ""), 10) || 0); }));
   $("underText").addEventListener("change", e => update(() => { state.underText = e.target.value.trim(); }));
   // emoji ervoor en erachter: aanklikken, nog een keer klikken (of op het lege vakje) = weg

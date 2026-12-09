@@ -10,12 +10,20 @@ Dit programma zet betaalde bestellingen uit Shopify (TikTok én webshop) automat
 4. **Een Shopify-app aanmaken** (alleen leesrechten voor bestellingen):
    - Log in op Shopify en open via je profielmenu het **Dev Dashboard** (of ga naar https://dev.shopify.com/dashboard).
    - Maak een nieuwe app aan, bijvoorbeeld "TCG Plug wachtrij".
-   - Kies bij de API-rechten (scopes) **read_orders** en **read_customers**, en vraag toegang tot **beschermde klantgegevens: naam**. Sla op en publiceer (release) de versie.
+   - Kies bij de API-rechten (scopes) **read_orders**, **read_customers** en **read_products** (die laatste is nodig om producten met de tag *sealed* over te slaan), en vraag toegang tot **beschermde klantgegevens: naam**. Sla op en publiceer (release) de versie.
    - Installeer de app op de winkel.
    - Kopieer bij de instellingen van de app de **Client ID** en het **Client Secret**.
 5. **Programma starten:** dubbelklik op `start.bat` (Windows) of `start.command` (Mac).
 6. **Instellingen invullen** op http://localhost:3000/setup: winkelnaam (het stuk vóór `.myshopify.com`), Client ID, Client Secret en de TikTok-gebruikersnaam van de stream. Klik op *Opslaan*. Bovenaan moet daarna **Shopify verbonden** staan.
 7. **Testen:** open het dashboard (http://localhost:3000) en klik op de instellingenpagina op *Testbestelling sturen* en *Testlabel printen*.
+
+## Sealed niet in de TikTok-wachtrij
+
+Bestellingen met **sealed** komen niet in de wachtrij en krijgen geen sticker. Het programma kijkt naar de **verzendmethode** (bijv. *Sealed en verzenden*), de tag op de **bestelling** en de tag op het **product**:
+- Alleen sealed producten in de bestelling: de hele bestelling wordt overgeslagen.
+- Sealed én iets anders (bijv. een kluis-pack): de bestelling komt wel in de wachtrij, maar zonder de sealed producten.
+
+Voor de tag op het product moet de Shopify-app het recht **read_products** hebben. Heeft hij dat niet, dan kijkt het programma alleen naar de tag op de bestelling (dat staat dan in het zwarte venster). Wat er is overgeslagen zie je ook in het zwarte venster ("Overgeslagen: #1234 …").
 
 ## Snelkoppeling op het bureaublad
 
@@ -127,7 +135,7 @@ Een smalle, scherpe strook voor in de stream, met de kluis (bedrag en packs), wi
 3. Zet **Breedte** op **1080** en **Hoogte** op **190**. Klik op **OK**.
 4. Sleep de strook naar de gewenste plek, bijvoorbeeld op de naad tussen de twee camera's.
 
-Alles loopt live mee met het dashboard: + en − bij de packs, Volgende klant en het kraken met vijf klikken op het wiel (dan verschijnt **GOD PACK!** met confetti in de strook). Het programma moet daarvoor gewoon aan staan. Bedienen doe je in het dashboard; de strook is alleen om naar te kijken. Onder de strook staat een balkje met eigen tekst (bijv. "🎁 150K LIKES = GIVEAWAY 30TH PACK ❤️"); die tekst pas je aan bij ⚙︎ Instellingen → *Tekst onder de strook*. Leeg laten = geen balkje. Bij *Like-doel* zet je bijv. 150000: dan staat er een live like-teller met voortgangsbalk in het balkje (❤️ 82.400 / 150.000). Bij het halen van het doel komt er confetti en staat er "150K LIKES BEHAALD!". 0 = geen teller. Na een update van het programma laadt de strook zichzelf binnen ongeveer 15 seconden opnieuw; in OBS hoef je dan niets te doen.
+Alles loopt live mee met het dashboard: + en − bij de packs, Volgende klant en het kraken met vijf klikken op het wiel (dan verschijnt **GOD PACK!** met confetti in de strook). Het programma moet daarvoor gewoon aan staan. Bedienen doe je in het dashboard; de strook is alleen om naar te kijken. Onder de strook staat een balkje met eigen tekst (bijv. "🎁 150K LIKES = GIVEAWAY 30TH PACK ❤️"); die tekst pas je aan bij ⚙︎ Instellingen → *Tekst onder de strook*. Leeg laten = geen balkje. Met **❄️ Kerstsfeer** (ook in dat blok) valt er sneeuw in de strook en ligt er een sneeuwlaagje op de rand; dit staat tot 7 januari vanzelf aan en daarna vanzelf uit, maar je kunt het altijd zelf aan- of uitzetten. Bij *Like-doel* zet je bijv. 150000: dan staat er een live like-teller met voortgangsbalk in het balkje (❤️ 82.400 / 150.000). Bij het halen van het doel komt er confetti en staat er "150K LIKES BEHAALD!". 0 = geen teller. Na een update van het programma laadt de strook zichzelf binnen ongeveer 15 seconden opnieuw; in OBS hoef je dan niets te doen.
 
 ## Story voor de volgende stream
 

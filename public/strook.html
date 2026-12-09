@@ -94,8 +94,21 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#f4efe4;width:1080px;tr
 #uconf i{position:absolute;width:7px;height:11px;border-radius:2px;animation:ufly 2.4s ease-out forwards}
 @keyframes ufly{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(600deg)}}
 @media (prefers-reduced-motion:reduce){.under,.under .em,.under .g{animation:none}}
+/* Kerstsfeer: sneeuw + sneeuwlaagje (aan/uit in Instellingen) */
+#snow{position:absolute;left:0;top:0;width:1080px;height:190px;pointer-events:none;z-index:5;display:none}
+body.xmas #snow{display:block}
+.cap{position:absolute;left:22px;top:1px;width:1036px;height:26px;pointer-events:none;z-index:6;display:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+body.xmas .cap{display:block}
+.cap.c2{left:40px;width:300px;top:0}
+.berry{position:absolute;top:4px;width:30px;height:24px;z-index:7;pointer-events:none;display:none}
+body.xmas .berry{display:block}
+@media (prefers-reduced-motion:reduce){#snow{display:none!important}}
 </style></head>
 <body>
+<canvas id="snow" width="1080" height="190" aria-hidden="true"></canvas>
+<svg class="cap" viewBox="0 0 1036 20" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d8e6f3"/></linearGradient></defs><path fill="url(#sg)" d="M0 8 Q8 2 20 3 L1016 3 Q1028 2 1036 8 L1036 9 Q1024 11 1012 9 Q996 17 978 10 Q962 7 946 12 Q930 18 912 10 Q890 6 870 9 Q852 15 832 9 Q812 6 790 11 Q772 19 750 10 Q728 6 706 9 Q690 13 670 9 Q648 5 628 12 Q610 18 588 10 Q566 6 546 9 Q528 14 508 9 Q486 5 466 11 Q448 17 426 10 Q404 6 384 9 Q366 14 346 9 Q326 5 304 12 Q286 18 264 10 Q242 6 222 9 Q204 13 184 9 Q164 5 142 11 Q124 17 102 10 Q80 6 60 9 Q42 14 24 9 Q12 7 0 9 Z"/></svg>
+<svg class="berry" style="left:10px" viewBox="0 0 30 24" aria-hidden="true"><path d="M15 12 C8 4 2 6 1 11 C5 10 8 13 15 12 Z" fill="#2f8a4a"/><path d="M15 12 C22 4 28 6 29 11 C25 10 22 13 15 12 Z" fill="#257a3e"/><circle cx="12" cy="14" r="3.4" fill="#d62a3a"/><circle cx="18" cy="14" r="3.4" fill="#e23645"/><circle cx="15" cy="18" r="3.4" fill="#c41f30"/><circle cx="11" cy="13" r="1" fill="#fff" opacity=".7"/></svg>
+<svg class="berry" style="left:1040px" viewBox="0 0 30 24" aria-hidden="true"><path d="M15 12 C8 4 2 6 1 11 C5 10 8 13 15 12 Z" fill="#2f8a4a"/><path d="M15 12 C22 4 28 6 29 11 C25 10 22 13 15 12 Z" fill="#257a3e"/><circle cx="12" cy="14" r="3.4" fill="#d62a3a"/><circle cx="18" cy="14" r="3.4" fill="#e23645"/><circle cx="15" cy="18" r="3.4" fill="#c41f30"/><circle cx="11" cy="13" r="1" fill="#fff" opacity=".7"/></svg>
 <div class="strip" id="strip">
   <svg class="runlight" aria-hidden="true"><rect x="1.5" y="1.5" rx="20" ry="20" pathLength="100"/></svg>
   <div class="shine" aria-hidden="true"></div>
@@ -182,8 +195,36 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#f4efe4;width:1080px;tr
       if (!reached) wonGoal = 0;
     } else box.classList.remove("won");
   }
+  // ---- Kerstsfeer ----
+  const XMAS_END = new Date("2027-01-07T00:00:00");
+  let xmasOn = false, flakes = [], snowRaf = null;
+  const snowCv = document.getElementById("snow"), sctx = snowCv.getContext("2d");
+  function mkFlake(top){ const r = Math.random(); return {x: Math.random()*1080, y: top ? Math.random()*190 : -6, r: 1.2 + r*2.6, v: .35 + r*.9, a: .55 + Math.random()*.4, w: Math.random()*6.28, ws: .01 + Math.random()*.02}; }
+  function snowTick(){
+    sctx.clearRect(0,0,1080,190);
+    for (const f of flakes){
+      f.y += f.v; f.w += f.ws; f.x += Math.sin(f.w) * .45;
+      if (f.y > 194){ Object.assign(f, mkFlake(false)); }
+      sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, 6.283);
+      sctx.fillStyle = "rgba(255,255,255," + f.a + ")"; sctx.shadowColor = "rgba(255,255,255,.8)"; sctx.shadowBlur = f.r * 2; sctx.fill();
+    }
+    snowRaf = requestAnimationFrame(snowTick);
+  }
+  function setXmas(on){
+    if (on === xmasOn) return; xmasOn = on;
+    document.body.classList.toggle("xmas", on);
+    if (on){ flakes = Array.from({length: 70}, () => mkFlake(true)); if (!snowRaf) snowTick(); }
+    else { cancelAnimationFrame(snowRaf); snowRaf = null; sctx.clearRect(0,0,1080,190); }
+  }
+  function xmasFrom(st){
+    const q = new URLSearchParams(location.search).get("kerst");
+    if (q !== null) return q !== "0";
+    if (st && st.xmas !== undefined) return !!st.xmas;
+    return new Date() < XMAS_END;
+  }
   function show(st){
     if (!st) return;
+    setXmas(xmasFrom(st));
     lastSt = st; renderUnder();
     $("setName").textContent = SETS[st.theme] || SETS["30th"];
     const packs = Number(st.packs) || 0, price = Number(st.price) || 0;
@@ -237,7 +278,7 @@ body{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#f4efe4;width:1080px;tr
   }
   if (location.protocol !== "file:"){ checkVersie(); setInterval(checkVersie, 15000); }
   // voorbeeld zonder programma (bijv. als los bestand geopend)
-  if (location.protocol === "file:") show({theme:"ah", packs:200, price:16.99, queue:[{},{},{}], current:{name:"Dennis \u00b7 #1041", product:"2+1 Ascended Heroes kluis"}});
+  if (location.protocol === "file:") show({xmas:true, theme:"ah", packs:200, price:16.99, queue:[{},{},{}], current:{name:"Dennis \u00b7 #1041", product:"2+1 Ascended Heroes kluis"}});
   if (/[?&]test=godpack/.test(location.search)) setTimeout(() => godPack("Dennis \u00b7 #1041"), 600);
 })();
 </script>

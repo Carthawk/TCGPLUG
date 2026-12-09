@@ -1,11 +1,11 @@
 {
-  "version": "1.3.1",
-  "notes": "Instellingen ingedeeld in uitklapbare blokken: per kluis, strook, labels en verwijderde klanten",
+  "version": "1.3.4",
+  "notes": "Sealed-bestellingen (verzendmethode 'Sealed en verzenden' of tag sealed) komen niet in de TikTok-wachtrij",
   "files": {
-    "server.js": "96050031b68d0ac890342549b605d83a6b1a8a56eab05f493221154a519bceae",
-    "public/index.html": "d0e9f6dda1531cd88349242d75ce023958d72b06f8f08008ca8b37a2103954ba",
-    "public/strook.html": "9cbce1680b20ef68a0d92f4cee3237f5323317b57f77b3fa1f62983221e212eb",
+    "server.js": "2b2d1e5511bbd1fca99c7355aa5747532372fdb6c0088d817b37f7ab631e373f",
+    "public/index.html": "26b7c9a5a5653aa8617c11dc020811d62e9ac352332f1e8702d1e98e140db719",
+    "public/strook.html": "fb810d5e952fe923b7ebc38b35ac5755eab30da5e0d16f677578e79fa8000f36",
     "package.json": "d323007699b506e6bdd1357957fd5e418d195e50a9c45f38b8fbe6038ef9670a",
-    "LEESMIJ.md": "3e21def2b77ac9f090ddf307207fd15172571da56f34ce8c0ffb4a44d7b82158"
+    "LEESMIJ.md": "886f5ccebc333918fc371ab667c662b3c5dd434cd7348a8b55515153ea52fb53"
   }
 }

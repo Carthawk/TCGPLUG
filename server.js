@@ -158,6 +158,7 @@ async function shopifyGql(query, variables) {
 }
 const ORDERS_Q = `query($q:String!){ orders(first:50, sortKey:CREATED_AT, reverse:true, query:$q){ nodes{
   id name createdAt sourceName tags note
+  shippingLines(first:5){ nodes{ title } }
   app{ name }
   channelInformation{ channelDefinition{ channelName handle } }
   customAttributes{ key value }
@@ -165,6 +166,13 @@ const ORDERS_Q = `query($q:String!){ orders(first:50, sortKey:CREATED_AT, revers
   billingAddress{ firstName lastName zip } shippingAddress{ firstName lastName zip }
   lineItems(first:30){ nodes{ title variantTitle quantity customAttributes{ key value } } }
 } } }`;
+// Zelfde vraag, maar ook met de tags van de producten (vraagt het recht read_products; heeft de app dat niet,
+// dan valt het programma vanzelf terug op alleen de tags van de bestelling)
+const ORDERS_Q_PROD = ORDERS_Q.replace("customAttributes{ key value } } }", "customAttributes{ key value } product{ tags } } }");
+let prodTagsOk = true;
+// Bestellingen of producten met deze tag gaan NIET naar de TikTok-wachtrij (standaard: "sealed")
+function skipTagList() { return (Array.isArray(config.skipTags) ? config.skipTags : ["sealed"]).map(t => String(t).trim().toLowerCase()).filter(Boolean); }
+function hasSkipTag(tags) { const list = skipTagList(); return (tags || []).some(t => list.includes(String(t).trim().toLowerCase())); }
 // Voor welke stream is deze bestelling? Kijkt naar het verkoopkanaal (TikTok Shop) en naar de keuze
 // die de klant in de webshop maakte (Whatnot of TikTok), waar die ook staat: extra velden, productopties, tags of notitie.
 function streamOf(o) {
@@ -195,11 +203,31 @@ let shopStarted = new Date(Date.now() - 15 * 60 * 1000).toISOString();
 async function pollShopify() {
   try {
     const q = `created_at:>='${shopStarted}' financial_status:paid -status:cancelled`;
-    const data = await shopifyGql(ORDERS_Q, { q });
+    let data;
+    if (prodTagsOk) {
+      try { data = await shopifyGql(ORDERS_Q_PROD, { q }); }
+      catch (e) {
+        if (!/access|denied|scope|read_products/i.test(e.message)) throw e;
+        prodTagsOk = false;
+        log("\u2139\ufe0f Producttags niet leesbaar (de Shopify-app mist read_products) \u2013 alleen tags op de bestelling zelf worden bekeken.");
+      }
+    }
+    if (!data) data = await shopifyGql(ORDERS_Q, { q });
     const orders = (data.orders?.nodes || []).slice().reverse();
-    for (const o of orders) {
+    for (let o of orders) {
       if (seen.has(o.id)) continue;
+      // Even wachten met hele verse bestellingen, zodat Shopify (of Flow) eerst de tags kan zetten
+      if (Date.now() - new Date(o.createdAt).getTime() < 20000) continue;
       seen.add(o.id);
+      if (hasSkipTag(o.tags)) { log(`Overgeslagen: ${o.name} (tag ${skipTagList().join("/")} op de bestelling)`); continue; }
+      // Verzendmethode met "sealed" erin (bijv. "Sealed en verzenden") = sealed-bestelling, niet voor de stream
+      const ship = (o.shippingLines?.nodes || []).map(l => String(l.title || ""));
+      const shipHit = ship.find(t => skipTagList().some(w => new RegExp("\\b" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(t)));
+      if (shipHit) { log(`Overgeslagen: ${o.name} (verzendmethode "${shipHit}")`); continue; }
+      const allLines = o.lineItems?.nodes || [];
+      const keepLines = allLines.filter(li => !hasSkipTag(li.product?.tags));
+      if (allLines.length && !keepLines.length) { log(`Overgeslagen: ${o.name} (alleen producten met tag ${skipTagList().join("/")})`); continue; }
+      if (keepLines.length < allLines.length) { log(`${o.name}: ${allLines.length - keepLines.length} product(en) met tag ${skipTagList().join("/")} weggelaten`); o = { ...o, lineItems: { nodes: keepLines } }; }
       const tt = isTikTok(o);
       const stream = streamOf(o);
       if ((config.orderFilter || "tiktok") === "tiktok" && stream !== "tiktok") {
