@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { spawn } from "node:child_process";
+import { spawn, execFile } from "node:child_process";
 import https from "node:https";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -419,7 +419,7 @@ function runWinPrint(job){
     if (process.platform !== "win32") return reject(new Error("Printen via Windows werkt alleen op Windows"));
     const ps1 = path.join(DATA, "print-windows.ps1"), jf = path.join(DATA, "print-job-" + Date.now() + ".json");
     try { fs.writeFileSync(ps1, "\ufeff" + WINPRINT_PS, "utf8"); fs.writeFileSync(jf, JSON.stringify(job), "utf8"); } catch (e) { return reject(e); }
-    require("child_process").execFile("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1, "-JobFile", jf], { windowsHide: true, timeout: 30000 }, (err, out, errOut) => {
+    execFile("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1, "-JobFile", jf], { windowsHide: true, timeout: 30000 }, (err, out, errOut) => {
       fs.unlink(jf, () => {});
       if (err) return reject(new Error(((errOut || "") + " " + (err.message || "")).replace(/\s+/g, " ").trim().slice(0, 300) || "Printen via Windows mislukt"));
       resolve(String(out || ""));
