@@ -196,6 +196,20 @@ body.present .cracked-hint{display:none}
 @keyframes simpress{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px var(--live),0 0 24px var(--live);transform:scale(.94)}}
 #toast:not(.on){visibility:hidden;transition:transform .4s,visibility 0s .4s}
 #shopStatus[hidden],#chatBtn[hidden]{display:none}
+/* ===== Instellingen als uitklapbare blokken ===== */
+#settings{width:min(480px,calc(100vw - 2rem)) !important;max-height:calc(100vh - 9rem);overflow:auto}
+#settings .acc{border:1px solid var(--line,#3d3322);border-radius:14px;background:rgba(0,0,0,.18);margin:.55rem 0;overflow:hidden}
+#settings .acc[open]{border-color:var(--brass,#b8862b);background:rgba(227,171,60,.05)}
+#settings .acc > summary{list-style:none;display:flex;align-items:center;gap:.6rem;padding:.8rem 1rem;cursor:pointer;user-select:none}
+#settings .acc > summary::-webkit-details-marker{display:none}
+#settings .acc > summary::after{content:"";width:.55rem;height:.55rem;border-right:2px solid var(--brass-hi,#f6d47a);border-bottom:2px solid var(--brass-hi,#f6d47a);transform:rotate(45deg);margin-left:.4rem;transition:transform .2s;flex:none}
+#settings .acc[open] > summary::after{transform:rotate(-135deg)}
+#settings .acc > summary:hover{background:rgba(255,255,255,.03)}
+#settings .acc-ic{font-size:1.15rem}
+#settings .acc-t{font-family:var(--display);font-weight:600;font-size:1.02rem;color:var(--text)}
+#settings .acc-s{margin-left:auto;font-size:.82rem;color:var(--muted,#b5a88e);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%;text-align:right}
+#settings .acc-body{padding:.2rem 1rem 1rem;border-top:1px solid rgba(255,255,255,.06)}
+body.two-vaults #settings .theme-row{display:none}
 .extra-msg{margin:.35rem 0 0;min-height:1.1em;font-size:.85rem;font-weight:700;color:#46d6c8}
 .extra-msg:empty{display:none}
 .emo-row{display:flex;flex-direction:column;gap:.3rem;margin:.5rem 0}
@@ -565,8 +579,10 @@ body.present .list{max-height:none}
     <button class="btn" id="updBtn" hidden>Bijwerken</button>
   </div>
   </div>
-  <h4>Kluis</h4>
-  <div class="label-set price-set">
+  <details class="acc" data-acc="ah" open>
+  <summary><span class="acc-ic">🔒</span><span class="acc-t">Ascended Heroes kluis</span><span class="acc-s" id="accSumAh"></span></summary>
+  <div class="acc-body">
+  <div class="label-set price-set theme-row">
     <label for="vaultTheme">Kluis-thema</label>
     <select id="vaultTheme" aria-label="Kluis-thema">
       <option value="ah">Ascended Heroes · God Pack</option>
@@ -581,7 +597,10 @@ body.present .list{max-height:none}
     <label for="packPrice">Waarde per pack</label>
     <span class="price-in">€ <input id="packPrice" inputmode="decimal" aria-label="Waarde per pack in euro" value="16,99"></span>
   </div>
-  <h4>Tweede kluis: 30th Celebration</h4>
+  </div></details>
+  <details class="acc" data-acc="30th">
+  <summary><span class="acc-ic">🔒</span><span class="acc-t">30th Celebration kluis</span><span class="acc-s" id="accSum30"></span></summary>
+  <div class="acc-body">
   <div class="label-set"><label class="switch"><input type="checkbox" id="v2On"> 30th Celebration-kluis tonen</label></div>
   <div class="label-set price-set">
     <label for="v2Packs">Aantal packs</label>
@@ -591,7 +610,10 @@ body.present .list{max-height:none}
     <label for="v2Price">Waarde per pack</label>
     <span class="price-in">€ <input id="v2Price" inputmode="decimal" aria-label="Waarde per pack in de 30th Celebration-kluis"></span>
   </div>
-  <h4>Tekst onder de strook (OBS)</h4>
+  </div></details>
+  <details class="acc" data-acc="strook">
+  <summary><span class="acc-ic">📺</span><span class="acc-t">Strook in OBS</span><span class="acc-s" id="accSumStrook"></span></summary>
+  <div class="acc-body">
   <div class="label-set price-set">
     <label for="likeGoal">Like-doel (0 = geen teller)</label>
     <span class="price-in">❤️ <input id="likeGoal" inputmode="numeric" aria-label="Like-doel" style="width:7em"></span>
@@ -600,9 +622,10 @@ body.present .list{max-height:none}
   <div class="label-set"><input id="underText" aria-label="Tekst onder de strook" placeholder="Leeg laten = geen balkje" style="width:100%;background:#17140f;border:1px solid #3d3322;color:#f4efe4;border-radius:8px;padding:.55rem .7rem;font:inherit"></div>
   <div class="emo-row"><span class="emo-l">Emoji erachter</span><div class="emo-btns" id="emoPost"><button type="button" class="emo" data-emo="" title="Geen">∅</button><button type="button" class="emo" data-emo="🎁" title="🎁">🎁</button><button type="button" class="emo" data-emo="❤️" title="❤️">❤️</button><button type="button" class="emo" data-emo="🔥" title="🔥">🔥</button><button type="button" class="emo" data-emo="🎉" title="🎉">🎉</button><button type="button" class="emo" data-emo="⚡" title="⚡">⚡</button><button type="button" class="emo" data-emo="💎" title="💎">💎</button><button type="button" class="emo" data-emo="👑" title="👑">👑</button><button type="button" class="emo" data-emo="🃏" title="🃏">🃏</button><button type="button" class="emo" data-emo="⭐" title="⭐">⭐</button><button type="button" class="emo" data-emo="🚀" title="🚀">🚀</button><button type="button" class="emo" data-emo="💰" title="💰">💰</button><button type="button" class="emo" data-emo="📦" title="📦">📦</button><button type="button" class="emo" data-emo="🏆" title="🏆">🏆</button><button type="button" class="emo" data-emo="👀" title="👀">👀</button><button type="button" class="emo" data-emo="✨" title="✨">✨</button></div></div>
   <div class="under-prev" id="underPrev" aria-live="polite"></div>
-  <h4>Verwijderde klanten</h4>
-  <ul class="list removed-list" id="removedList" aria-label="Verwijderde klanten"></ul>
-  <h4>Labels</h4>
+  </div></details>
+  <details class="acc" data-acc="labels">
+  <summary><span class="acc-ic">🏷️</span><span class="acc-t">Labels</span><span class="acc-s" id="accSumLbl"></span></summary>
+  <div class="acc-body">
   <div class="label-set">
     <label class="switch"><input type="checkbox" id="lblOn"> Label printen bij afronden</label>
     <select id="lblSize" aria-label="Labelformaat">
@@ -617,6 +640,12 @@ body.present .list{max-height:none}
     <button class="btn ghost" id="lblTest">Testlabel</button>
     <button class="btn ghost" id="lblAgain" title="Print het laatste label nog een keer">Laatste opnieuw</button>
   </div>
+  </div></details>
+  <details class="acc" data-acc="removed">
+  <summary><span class="acc-ic">↩️</span><span class="acc-t">Verwijderde klanten</span><span class="acc-s" id="accSumRem"></span></summary>
+  <div class="acc-body">
+  <ul class="list removed-list" id="removedList" aria-label="Verwijderde klanten"></ul>
+  </div></details>
 </div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div id="toast" role="status"></div>
@@ -873,6 +902,14 @@ body.present .list{max-height:none}
   $("lblTest").onclick = () => printLabel(state.current || {name:"Sanne \u00b7 #1064", product:"2+1 Ascended Heroes kluis"}, true);
   $("lblAgain").onclick = printAgain;
   $("extraLbl").onclick = extraSticker;
+  // Uitklapblokken: onthouden welke open staan (per pc)
+  try {
+    const openSet = JSON.parse(localStorage.getItem("tcgplug-acc") || "null");
+    if (openSet) document.querySelectorAll("#settings .acc").forEach(d => { d.open = openSet.includes(d.dataset.acc); });
+  } catch(e){}
+  document.querySelectorAll("#settings .acc").forEach(d => d.addEventListener("toggle", () => {
+    try { localStorage.setItem("tcgplug-acc", JSON.stringify([...document.querySelectorAll("#settings .acc")].filter(x => x.open).map(x => x.dataset.acc))); } catch(e){}
+  }));
   const setOpen = open => { $("settings").hidden = !open; $("settingsBtn").setAttribute("aria-expanded", open); if (open) checkUpdate(); };
   // ===== Updates vanuit het dashboard (alleen via het programma) =====
   function checkUpdate(){
@@ -1136,6 +1173,14 @@ body.present .list{max-height:none}
     if ($("v2On")) $("v2On").checked = on;
     if ($("v2Packs") && document.activeElement !== $("v2Packs")) $("v2Packs").value = v.packs;
     if ($("underText") && document.activeElement !== $("underText")) $("underText").value = state.underText || "";
+    // korte samenvatting rechts in elke dichtgeklapte kop
+    if ($("accSumAh")){
+      $("accSumAh").textContent = state.packs + " packs \u00b7 " + fmt.format(Math.round(state.packs * state.price * 100) / 100);
+      $("accSum30").textContent = state.v2.on ? (Number(state.v2.packs)||0) + " packs \u00b7 " + fmt.format(Math.round((Number(state.v2.packs)||0) * (Number(state.v2.price)||0) * 100) / 100) : "uit";
+      $("accSumStrook").textContent = state.likeGoal ? "\u2764\ufe0f doel " + Number(state.likeGoal).toLocaleString("nl-NL") : (state.underText ? "tekst aan" : "uit");
+      $("accSumLbl").textContent = state.label && state.label.on ? "aan" : "uit";
+      $("accSumRem").textContent = (state.removed || []).length ? String(state.removed.length) : "";
+    }
     [["emoPre","underPre"],["emoPost","underPost"]].forEach(([box, key]) => {
       if (!$(box)) return; $(box).querySelectorAll(".emo").forEach(b => b.classList.toggle("on", b.dataset.emo === (state[key] || "")));
     });
