@@ -216,8 +216,6 @@ async function pollShopify() {
     const orders = (data.orders?.nodes || []).slice().reverse();
     for (let o of orders) {
       if (seen.has(o.id)) continue;
-      // Even wachten met hele verse bestellingen, zodat Shopify (of Flow) eerst de tags kan zetten
-      if (Date.now() - new Date(o.createdAt).getTime() < 20000) continue;
       seen.add(o.id);
       if (hasSkipTag(o.tags)) { log(`Overgeslagen: ${o.name} (tag ${skipTagList().join("/")} op de bestelling)`); continue; }
       // Verzendmethode met "sealed" erin (bijv. "Sealed en verzenden") = sealed-bestelling, niet voor de stream

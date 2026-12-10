@@ -1,8 +1,8 @@
 {
-  "version": "1.3.4",
-  "notes": "Sealed-bestellingen (verzendmethode 'Sealed en verzenden' of tag sealed) komen niet in de TikTok-wachtrij",
+  "version": "1.3.5",
+  "notes": "Bestellingen weer binnen een paar seconden in de wachtrij (wachttijd van 20 sec eruit)",
   "files": {
-    "server.js": "2b2d1e5511bbd1fca99c7355aa5747532372fdb6c0088d817b37f7ab631e373f",
+    "server.js": "8a3b165a2890b2ff0cbd0f3bd5246059a6ac7a1ea7e08c61e41442b996ce9179",
     "public/index.html": "26b7c9a5a5653aa8617c11dc020811d62e9ac352332f1e8702d1e98e140db719",
     "public/strook.html": "fb810d5e952fe923b7ebc38b35ac5755eab30da5e0d16f677578e79fa8000f36",
     "package.json": "d323007699b506e6bdd1357957fd5e418d195e50a9c45f38b8fbe6038ef9670a",
