@@ -1,11 +1,11 @@
 {
-  "version": "1.4.2",
-  "notes": "Strook: Kluisaankoop › God Pack/RGB Mew = Kluis",
+  "version": "1.4.8",
+  "notes": "Warmwitte lichtjes in een dennentak-slinger",
   "files": {
-    "server.js": "8a3b165a2890b2ff0cbd0f3bd5246059a6ac7a1ea7e08c61e41442b996ce9179",
-    "public/index.html": "75a460e3047cfa7424e7787cdd6aeab529e99b5eec809cae48c6719137872ff0",
-    "public/strook.html": "ceaf5170f3dd9a7dde68f0d3a58341b2832379807487c13306cf4d3db315f762",
+    "server.js": "c6e510c155d593e1023ae93a36d2de6256885129dc09dea271bdbc940e1f5c38",
+    "public/index.html": "ff4d1a34ec106ca248f6d7461bd95b523f5aa12913d9711887e28404a3857c49",
+    "public/strook.html": "58a45110636831fb5a0bb5240c59a5fb5846277dc5b539da4438ea74eb60cf8f",
     "package.json": "d323007699b506e6bdd1357957fd5e418d195e50a9c45f38b8fbe6038ef9670a",
-    "LEESMIJ.md": "7caa2b0d89d74729ad656ac2b9ccdc5eef007ebd8bbeb885be109969a04ca28a"
+    "LEESMIJ.md": "66d75cf2c601f26e2b9c075aa450c401b8ef13a1dbafae8248703179335325bc"
   }
 }

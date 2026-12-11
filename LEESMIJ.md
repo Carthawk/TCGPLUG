@@ -17,6 +17,10 @@ Dit programma zet betaalde bestellingen uit Shopify (TikTok én webshop) automat
 6. **Instellingen invullen** op http://localhost:3000/setup: winkelnaam (het stuk vóór `.myshopify.com`), Client ID, Client Secret en de TikTok-gebruikersnaam van de stream. Klik op *Opslaan*. Bovenaan moet daarna **Shopify verbonden** staan.
 7. **Testen:** open het dashboard (http://localhost:3000) en klik op de instellingenpagina op *Testbestelling sturen* en *Testlabel printen*.
 
+## Like-teller in het kluis-scherm
+
+Boven *Nu aan de beurt* staat een like-teller voor de streamer: het aantal likes van de live, het doel, een balk en hoeveel er nog nodig zijn. Bij het doel staat er "🎉 Doel gehaald! Tijd voor de giveaway". Het doel komt uit dezelfde instelling als de strook (⚙︎ Instellingen → 📺 Strook in OBS). Is het like-doel 0, dan is de teller weg.
+
 ## Strook zonder kluis
 
 Standaard staan de **bedragen niet** in de strook: links zie je het aantal packs per kluis (bij twee kluizen om en om, elke 6 seconden), daarnaast wie er aan de beurt is, de 3 klanten die daarna komen (met "+ nog 2" als er meer wachten), de like-teller en de tekst eronder. Wil je de oude strook mét bedragen terug, zet dan bij ⚙︎ Instellingen → 📺 Strook in OBS het vinkje **Bedragen in de strook tonen (oude strook)** aan. Het kluis-scherm in het dashboard zelf blijft gewoon werken.

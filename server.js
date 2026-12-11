@@ -633,6 +633,11 @@ const server = http.createServer(async (req, res) => {
       demo.forEach((m, i) => setTimeout(() => pushChat({ k: m[0], u: m[1], id: m[1].toLowerCase(), text: m[2] }), i * 400));
       return json(res, { ok: true });
     }
+    if (url.pathname === "/api/testlikes" && req.method === "POST") {
+      const b = await readBody(req).catch(() => ({}));
+      setLikes(Math.max(0, Number(b && b.total) || 0));
+      return json(res, { ok: true, total: likeTotal });
+    }
     if (url.pathname === "/api/test" && req.method === "POST") {
       const id = "TEST-" + Date.now();
       const tt = (testCount = (testCount || 0) + 1) % 2 === 1;

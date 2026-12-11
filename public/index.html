@@ -408,6 +408,20 @@ body.chat-open main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(2
 body.present .edit-only{display:none !important}
 body.present .list{max-height:none}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+.likebox{border:1px solid rgba(255,90,120,.35);background:linear-gradient(135deg,rgba(255,60,100,.10),rgba(246,212,122,.06));border-radius:14px;padding:.7rem .9rem;margin:-.3rem 0 1rem}
+.lb-top{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
+.lb-num{font-size:1.55rem;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.lb-heart{display:inline-block;animation:lbBeat 1.6s ease-in-out infinite}
+.lb-goal{font-size:.9rem;color:#d9c9a3;white-space:nowrap}
+.lb-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:.45rem 0 .35rem}
+.lb-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#ff4d7a,#ff9a6b,#f6d47a);transition:width .8s ease}
+.lb-sub{font-size:.85rem;color:#bfb39a}
+.likebox.done{border-color:#f6d47a;box-shadow:0 0 18px rgba(246,212,122,.35)}
+.likebox.done .lb-sub{color:#f6d47a;font-weight:700}
+.likebox.bump .lb-num b{animation:lbBump .5s ease}
+@keyframes lbBeat{0%,100%{transform:scale(1)}15%{transform:scale(1.2)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+@keyframes lbBump{40%{color:#ff9ab0;transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.lb-heart,.likebox.bump .lb-num b{animation:none}}
 </style>
 </head>
 <body>
@@ -488,6 +502,11 @@ body.present .list{max-height:none}
 
   <section class="panel" aria-labelledby="queueTitle">
     <h2 id="queueTitle">Live wachtrij</h2>
+    <div class="likebox" id="likeBox" hidden aria-live="polite">
+      <div class="lb-top"><span class="lb-num"><span class="lb-heart">❤️</span> <b id="dLk">–</b></span><span class="lb-goal" id="dLkGoal"></span></div>
+      <div class="lb-bar"><i id="dLkBar"></i></div>
+      <div class="lb-sub" id="dLkSub">Likes verschijnen zodra jullie live zijn</div>
+    </div>
     <div class="now" id="nowBox" aria-live="polite">
       <div class="lbl"><span class="dot"></span>Nu aan de beurt</div>
       <div id="nowName">—</div>
@@ -756,7 +775,30 @@ body.present .list{max-height:none}
     if ($("vaultTheme") && document.activeElement !== $("vaultTheme")) $("vaultTheme").value = state.theme || "30th";
     if ($("packsInput") && document.activeElement !== $("packsInput")) $("packsInput").value = state.packs;
   }
+  let dashLikes = 0;
+  // ---- Like-teller in het kluis-scherm (voor de streamer) ----
+  function likeGoalNow(){
+    let goal = Number(state.likeGoal) || 0;
+    const m = String(state.underText || "").match(/^\s*([\d.,]+)\s*(K?)\s*LIKES?/i);
+    if (m && goal){ const n = parseFloat(m[1].replace(/\./g, "").replace(",", ".")) * (m[2] ? 1000 : 1); if (n > 0) goal = Math.round(n); }
+    return goal;
+  }
+  function renderLikeBox(bump){
+    const box = $("likeBox"); if (!box) return;
+    const goal = likeGoalNow(); box.hidden = !goal; if (!goal) return;
+    const nf = new Intl.NumberFormat("nl-NL");
+    $("dLkGoal").textContent = "doel " + nf.format(goal);
+    const done = dashLikes >= goal && dashLikes > 0;
+    box.classList.toggle("done", done);
+    if (dashLikes > 0){
+      $("dLk").textContent = nf.format(dashLikes);
+      $("dLkBar").style.width = Math.min(100, dashLikes / goal * 100).toFixed(1) + "%";
+      $("dLkSub").textContent = done ? "🎉 Doel gehaald! Tijd voor de giveaway" : "nog " + nf.format(goal - dashLikes) + " te gaan · " + Math.floor(dashLikes / goal * 100) + "%";
+      if (bump){ box.classList.remove("bump"); void box.offsetWidth; box.classList.add("bump"); }
+    } else { $("dLk").textContent = "–"; $("dLkBar").style.width = "0"; $("dLkSub").textContent = "Likes verschijnen zodra jullie live zijn"; }
+  }
   function render(){
+    renderLikeBox(false);
     applyTheme();
     document.title = state.name + " – Kluis & Wachtrij";
     if (document.activeElement !== $("streamName")) $("streamName").value = state.name;
@@ -1672,6 +1714,7 @@ body.present .list{max-height:none}
     }
     es.addEventListener("chatlog", e => { list.innerHTML = ""; JSON.parse(e.data).forEach(addChat); list.scrollTop = list.scrollHeight; });
     es.addEventListener("chat", e => addChat(JSON.parse(e.data)));
+    es.addEventListener("likes", e => { const t = Number(JSON.parse(e.data).total) || 0; const up = t > dashLikes; dashLikes = t; renderLikeBox(up); });
     es.addEventListener("chatstatus", e => { const st = JSON.parse(e.data); $("chatState").textContent = st.text; $("chatState").className = "chat-state" + (st.ok ? " ok" : ""); });
     es.onerror = () => { pill.textContent = "Programma niet bereikbaar"; pill.className = "toggle edit-only err"; };
   }
