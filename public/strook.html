@@ -106,18 +106,25 @@ body.xmas .berry{display:block}
 /* Zonder kluis en bedragen (standaard; aan te zetten bij Instellingen → Strook in OBS) */
 .strip.nok .kcol,.strip.nok .ksep,.strip.nok .v2col,.strip.nok .sep.s2{display:none!important}
 .nextcol,.nsep,.kpcol,.kpsep{display:none}
+.kptag{align-self:flex-start;margin-top:3px;display:flex;gap:4px;align-items:center;font-size:12px;font-weight:800;white-space:nowrap}
+.kptag span{background:#2a2114;border:1px solid #8a6420;color:#f4efe4;border-radius:999px;padding:2px 8px}
+.kptag span.w{background:linear-gradient(90deg,#f6d47a,#ffe9a8,#f6d47a);background-size:200% 100%;color:#1a1306;border-color:transparent;animation:tagShine 3s linear infinite}
+.kptag em{color:#f6d47a;font-style:normal;font-weight:800}
+.kpcol.t30 .kptag span{border-color:#6f6aa8}.kpcol.t30 .kptag em{color:#bfe6ff}
+.kpcol.t30 .kptag span.w{background-image:linear-gradient(90deg,#9fe9ff,#e2c8ff,#9fe9ff)}
+@keyframes tagShine{to{background-position:-200% 0}}
 .strip.nok .kpcol{display:flex}.strip.nok .kpsep{display:block}
-.kpcol{flex:none;width:200px;gap:2px;padding-left:6px;transition:opacity .45s,transform .45s}
+.kpcol{flex:none;width:300px;gap:1px;padding-left:6px;transition:opacity .45s,transform .45s}
 .kpcol.swap{opacity:0;transform:translateY(8px)}
 .kpname{font-size:12px!important;white-space:nowrap}
 .kpnum{font-size:20px;font-weight:700;color:#cfc4ae;white-space:nowrap}
-.kpnum b{font-size:40px;font-weight:800;line-height:1;background:linear-gradient(180deg,#fff3c4,#f6d47a 45%,#c98f22);-webkit-background-clip:text;background-clip:text;color:transparent;margin-right:4px}
+.kpnum b{font-size:36px;font-weight:800;line-height:1;background:linear-gradient(180deg,#fff3c4,#f6d47a 45%,#c98f22);-webkit-background-clip:text;background-clip:text;color:transparent;margin-right:4px}
 .kpcol.t30 .kpnum b{background-image:linear-gradient(180deg,#e9fbff,#9fe9ff 45%,#c9a0ff)}
-.kpdots{display:flex;gap:5px;margin-top:3px}.kpdots i{width:6px;height:6px;border-radius:50%;background:#5a4a2c}.kpdots i.on{background:#f6d47a}
+.kphead{display:flex;align-items:center;gap:8px}.kpdots{display:flex;gap:4px}.kpdots i{width:6px;height:6px;border-radius:50%;background:#5a4a2c}.kpdots i.on{background:#f6d47a}
 .strip.nok .gpc,.strip.nok .sep.last{display:none!important}
 .strip.nok .nextcol{display:flex}.strip.nok .nsep{display:block}
-.strip.nok .mid{flex:1.15}
-.strip.nok .now{font-size:30px}
+.strip.nok .mid{flex:1.1;min-width:0}
+.strip.nok .now{font-size:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .strip.nok .prod{font-size:16px}
 .nextcol{flex:1;min-width:0;gap:3px;padding-right:8px}
 .next-head{display:flex;align-items:center;gap:10px}
@@ -144,7 +151,7 @@ body.xmas .berry{display:block}
   <div class="sep s2"></div>
   <div class="col v2col"><span class="lbl">30th Celebration kluis</span><span class="val" id="val2">€ 0,00</span><span class="sub" id="packs2">0 packs</span><span class="tag t30">Pull RGB Mew = kraak de kluis</span></div>
   <div class="sep ksep"></div>
-  <div class="col kpcol" id="kpcol"><span class="lbl kpname" id="kpName">Ascended Heroes kluis</span><span class="kpnum"><b id="kpNum">0</b> packs</span><span class="kpdots" id="kpDots"></span></div>
+  <div class="col kpcol" id="kpcol"><span class="kphead"><span class="lbl kpname" id="kpName">Ascended Heroes kluis</span><span class="kpdots" id="kpDots"></span></span><span class="kpnum"><b id="kpNum">0</b> packs</span><span class="kptag" id="kpTag">Kluisaankoop › Pull God Pack = Win kluis</span></div>
   <div class="sep kpsep"></div>
   <div class="col mid"><span class="now-head"><span class="now-l">Nu aan de beurt</span><span class="wait" id="wait"></span></span><div class="now" id="now">–</div><div class="prod" id="prod"></div></div>
   <div class="sep nsep"></div>
@@ -289,6 +296,7 @@ body.xmas .berry{display:block}
     const it = kpItems[i]; if (!it) return;
     $("kpName").textContent = it.name; $("kpNum").textContent = it.packs;
     $("kpcol").classList.toggle("t30", it.t30);
+    $("kpTag").innerHTML = '<span>\ud83d\uded2 Kluisaankoop</span><em>\u203a</em><span>\u2728 ' + (it.t30 ? "RGB Mew" : "God Pack") + '</span><em>=</em><span class="w">Kluis</span>';
     [...$("kpDots").children].forEach((d, j) => d.classList.toggle("on", j === i));
   }
   function renderKp(st){
