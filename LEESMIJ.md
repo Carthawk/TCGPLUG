@@ -19,7 +19,7 @@ Dit programma zet betaalde bestellingen uit Shopify (TikTok én webshop) automat
 
 ## Like-teller in het kluis-scherm
 
-Boven *Nu aan de beurt* staat een like-teller voor de streamer: het aantal likes van de live, het doel, een balk en hoeveel er nog nodig zijn. Bij het doel staat er "🎉 Doel gehaald! Tijd voor de giveaway". Het doel komt uit dezelfde instelling als de strook (⚙︎ Instellingen → 📺 Strook in OBS). Is het like-doel 0, dan is de teller weg.
+Boven *Nu aan de beurt* staat een like-teller voor de streamer: het aantal likes van de live, het doel, een balk en hoeveel er nog nodig zijn. Bij het doel staat er "🎉 Doel gehaald! Tijd voor de giveaway". Het doel komt uit dezelfde instelling als de strook (⚙︎ Instellingen → 📺 Strook in OBS). Is het like-doel 0, dan is de teller weg. Bij een **nieuwe live** begint de teller vanzelf weer bij 0. Blijft er toch een oude stand staan, klik dan op **↺ op 0** naast het doel.
 
 ## Strook zonder kluis
 
@@ -143,7 +143,7 @@ Een smalle, scherpe strook voor in de stream, met de kluis (bedrag en packs), wi
 3. Zet **Breedte** op **1080** en **Hoogte** op **190**. Klik op **OK**.
 4. Sleep de strook naar de gewenste plek, bijvoorbeeld op de naad tussen de twee camera's.
 
-Alles loopt live mee met het dashboard: + en − bij de packs, Volgende klant en het kraken met vijf klikken op het wiel (dan verschijnt **GOD PACK!** met confetti in de strook). Het programma moet daarvoor gewoon aan staan. Bedienen doe je in het dashboard; de strook is alleen om naar te kijken. Onder de strook staat een balkje met eigen tekst (bijv. "🎁 150K LIKES = GIVEAWAY 30TH PACK ❤️"); die tekst pas je aan bij ⚙︎ Instellingen → *Tekst onder de strook*. Leeg laten = geen balkje. Met **❄️ Kerstsfeer** (ook in dat blok) valt er sneeuw in de strook en ligt er een sneeuwlaagje op de rand; dit staat tot 7 januari vanzelf aan en daarna vanzelf uit, maar je kunt het altijd zelf aan- of uitzetten. Bij *Like-doel* zet je bijv. 150000: dan staat er een live like-teller met voortgangsbalk in het balkje (❤️ 82.400 / 150.000). Bij het halen van het doel komt er confetti en staat er "150K LIKES BEHAALD!". 0 = geen teller. Na een update van het programma laadt de strook zichzelf binnen ongeveer 15 seconden opnieuw; in OBS hoef je dan niets te doen.
+Alles loopt live mee met het dashboard: + en − bij de packs, Volgende klant en het kraken met vijf klikken op het wiel (dan verschijnt **GOD PACK!** met confetti in de strook). Het programma moet daarvoor gewoon aan staan. Bedienen doe je in het dashboard; de strook is alleen om naar te kijken. Onder de strook staat een balkje met eigen tekst (bijv. "🎁 150K LIKES = GIVEAWAY 30TH PACK ❤️"); die tekst pas je aan bij ⚙︎ Instellingen → *Tekst onder de strook*. Leeg laten = geen balkje. Bij **🎉 Feestsfeer** kies je *Automatisch* (Oud & Nieuw t/m 6 januari, daarna uit), *🎆 Oud & Nieuw* of *Uit*. Oud & Nieuw = gouden slinger, confetti, vuurwerk en logomunten met feesthoedjes.
 
 ## Story voor de volgende stream
 

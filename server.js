@@ -340,8 +340,12 @@ async function startLive() {
   if (WebcastEvent.OEC_LIVE_SHOPPING) live.on(WebcastEvent.OEC_LIVE_SHOPPING, d => {
     fs.appendFile(path.join(DATA, "live-shopping-log.jsonl"), JSON.stringify(d) + "\n", () => {});
   });
+  if (WebcastEvent.STREAM_END) live.on(WebcastEvent.STREAM_END, () => { log("Live is beëindigd"); resetLikes("live beëindigd"); likeRoom = null; });
   live.on(ControlEvent.DISCONNECTED, () => { setChatState(false, "live-chat verbroken, opnieuw verbinden…"); log("Live-chat verbroken, opnieuw proberen over 60 s"); liveRetry = setTimeout(startLive, 60000); });
   try { await live.connect(); setChatState(true, "@" + config.tiktokUsername + " live"); log(`Live-chat van @${config.tiktokUsername} verbonden`);
+    // Nieuwe live (ander kamernummer bij TikTok) = likes opnieuw vanaf 0 tellen
+    const rid = String(live.roomId || live.roomInfo?.id_str || live.roomInfo?.data?.id_str || "");
+    if (rid && rid !== likeRoom){ if (likeRoom !== null || likeTotal > 0) resetLikes("nieuwe live"); likeRoom = rid; }
     setLikes(findLikes(live.roomInfo)); pollRoomLikes(); likeSeen = false; clearInterval(likePoll); likePoll = setInterval(pollRoomLikes, 60000); }
   catch (e) { setChatState(false, "nog niet live – opnieuw proberen…"); log("Live-chat nog niet live of niet bereikbaar, opnieuw over 60 s:", e.message || e); liveRetry = setTimeout(startLive, 60000); }
 }
@@ -349,7 +353,13 @@ async function startLive() {
 // ---------- Labels printen via DYMO Connect ----------
 // DYMO Connect draait een printservice op deze computer (dezelfde die kassasystemen gebruiken).
 // Het programma stuurt het label daar rechtstreeks naartoe: geen printvenster, geen Windows-printer nodig.
-let likeTotal = 0, likeTimer = null, likeSeen = false, likePoll = null, likeInfoLogged = false;
+let likeTotal = 0, likeTimer = null, likeSeen = false, likePoll = null, likeInfoLogged = false, likeRoom = null;
+// Teller terug naar 0 (nieuwe live, of met de knop in het dashboard)
+function resetLikes(why){
+  likeTotal = 0; clearTimeout(likeTimer); likeTimer = null;
+  broadcast("likes", { total: 0 });
+  log(`\u2764\ufe0f Like-teller op 0 gezet (${why})`);
+}
 function setLikes(n){
   n = Number(n) || 0;
   if (n <= likeTotal) return;
@@ -631,6 +641,11 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === "/api/testchat" && req.method === "POST") {
       const demo = [["join", "Sanne", "komt binnen"], ["join", "PokeJan", "komt binnen"], ["chat", "PokeJan", "Wanneer gaat de kluis open? 👀"], ["gift", "Ronnie69", "stuurt 5× Rose"], ["follow", "Anouk", "volgt nu"], ["join", "Mila_TCG", "komt binnen"], ["chat", "TCGTOM", "2+1 kluis voor mij!"]];
       demo.forEach((m, i) => setTimeout(() => pushChat({ k: m[0], u: m[1], id: m[1].toLowerCase(), text: m[2] }), i * 400));
+      return json(res, { ok: true });
+    }
+    if (url.pathname === "/api/likes/reset" && req.method === "POST") {
+      resetLikes("handmatig");
+      setTimeout(pollRoomLikes, 1500);
       return json(res, { ok: true });
     }
     if (url.pathname === "/api/testlikes" && req.method === "POST") {
